@@ -101,6 +101,8 @@ jobs:
         uses: cypress-io/github-action@v6
         with:
           install: false
+        env:
+          CYPRESS_SEED_COMMAND: ${{ steps.api.outputs.seed-command }}
 
       - name: Upload screenshots of failures
         if: failure()
