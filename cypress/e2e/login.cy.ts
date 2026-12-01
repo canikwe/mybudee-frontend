@@ -1,29 +1,16 @@
 // Returning user logs in and lands on the dashboard (frontend #47).
 //
 // Runs against the real backend loaded with spec/e2e/seed.rb from
-// canikwe/mybudee-backend. The browser clock is frozen at the seed's
-// E2E_TODAY so the dashboard's date buckets give the same result on any day.
+// canikwe/mybudee-backend, reset before each test.
 
-const E2E_TODAY = new Date(2090, 5, 14, 12, 0, 0); // 14 June 2090, local noon
-
-const fieldLabelled = (label: string) =>
-  cy
-    .contains("label", label)
-    .invoke("attr", "for")
-    .then((id) => cy.get(`#${id}`));
-
-const logIn = (username: string, password: string) => {
-  cy.visit("/login");
-  fieldLabelled("Username").type(username);
-  fieldLabelled("Password").type(password, { log: false });
-  cy.contains("button", "Login").click();
-};
+import { freezeClock, logIn, resetData } from "../support/helpers";
 
 // Test names start with the rule IDs from BUSINESS_RULES.md in
 // canikwe/mybudee-modernization, like the backend's request specs.
 describe("Log in", () => {
   beforeEach(() => {
-    cy.clock(E2E_TODAY.getTime(), ["Date"]);
+    resetData();
+    freezeClock();
   });
 
   it("RULE-029: sends a logged-out visitor from the dashboard to the login page", () => {
