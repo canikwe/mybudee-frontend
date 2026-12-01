@@ -84,7 +84,7 @@ describe("Act on a due reminder", () => {
     friendCard("Flourishing Friends").should("contain.text", "Ada Lovelace").and("contain.text", "2 Meetings(s)");
 
     cy.reload();
-    reminderList("Today's Reminders:").find("button").should("not.exist");
+    reminderList("Today's Reminders:").should("contain.text", "Call Ada").find("button").should("not.exist");
     friendCard("Flourishing Friends").should("contain.text", "2 Meetings(s)");
   });
 });
