@@ -36,3 +36,98 @@ jobs:
       # GitHub sets CI=true, so the build also fails on lint warnings.
       - name: Build
         run: npm run build
+
+  e2e:
+    name: Cypress end-to-end
+    # Matches the backend's CI: its pinned Ruby 3.2.2 isn't on ubuntu-latest.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/myNetwork-backend_test
+      BUNDLE_PATH: vendor/bundle
+      DISABLE_SPRING: "1"
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the backend
+        uses: actions/checkout@v4
+        with:
+          repository: canikwe/mybudee-backend
+          ref: staging
+          path: backend
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2.2"
+
+      # The backend's Gemfile.lock only lists macOS; add Linux here only.
+      - name: Add Linux platform to the backend lockfile (CI only)
+        working-directory: backend
+        run: bundle lock --add-platform x86_64-linux
+
+      - name: Cache gems
+        uses: actions/cache@v4
+        with:
+          path: backend/vendor/bundle
+          key: gems-${{ runner.os }}-ruby-3.2.2-${{ hashFiles('backend/Gemfile.lock') }}
+          restore-keys: gems-${{ runner.os }}-ruby-3.2.2-
+
+      - name: Install gems
+        working-directory: backend
+        run: bundle install --jobs 4 --retry 3
+
+      - name: Set up the database and E2E data
+        working-directory: backend
+        run: |
+          bin/rails db:create db:schema:load
+          bin/rails runner spec/e2e/seed.rb
+
+      - name: Start the backend
+        working-directory: backend
+        run: |
+          bin/rails server -p 3001 -d
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:3001 && exit 0; sleep 1; done
+          echo "::error::The backend did not start on port 3001."
+          exit 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          start: npm start
+          wait-on: http://localhost:3000
+          wait-on-timeout: 180
+        env:
+          BROWSER: none
+          REACT_APP_BASE_URL: http://localhost:3001/api/v1
+
+      - name: Upload screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
