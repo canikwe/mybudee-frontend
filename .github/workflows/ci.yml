@@ -76,15 +76,31 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Run Cypress
+      - name: Install dependencies and Cypress
         uses: cypress-io/github-action@v6
         with:
-          start: npm start
-          wait-on: http://localhost:3000
-          wait-on-timeout: 180
+          runTests: false
+
+      # Started here rather than with the Cypress action's start/wait-on,
+      # whose readiness check gave up on the dev server's first refused socket.
+      - name: Start the app
         env:
           BROWSER: none
           REACT_APP_BASE_URL: ${{ steps.api.outputs.url }}
+        run: |
+          nohup npm start > app.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf -o /dev/null http://localhost:3000 && exit 0
+            sleep 2
+          done
+          cat app.log
+          echo "::error::The app did not start on port 3000."
+          exit 1
+
+      - name: Run Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
 
       - name: Upload screenshots of failures
         if: failure()
