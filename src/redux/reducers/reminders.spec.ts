@@ -107,10 +107,11 @@ describe("recurringRemindersReducer", () => {
   });
 
   it("RULE-005: removes a deleted reminder's copies", () => {
-    const state = [...expand({ id: 1 }), ...expand({ id: 2 })];
+    const reminderTwo = expand({ id: 2 });
+    const state = [...expand({ id: 1 }), ...reminderTwo];
 
     const remaining = recurringRemindersReducer(state, { type: DELETE_REMINDER, reminder: { id: 1 } });
 
-    expect(remaining.every((c: { id: number }) => c.id === 2)).toBe(true);
+    expect(remaining).toEqual(reminderTwo);
   });
 });
