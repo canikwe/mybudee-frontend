@@ -2,12 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+# Read-only token: no step writes to the repo.
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -31,8 +35,91 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Run Jest
-        run: npm test -- --watchAll=false
+        run: npm test -- --watchAll=false --coverage
+
+      - name: Upload Jest coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jest-coverage
+          path: coverage
+          if-no-files-found: ignore
 
       # GitHub sets CI=true, so the build also fails on lint warnings.
       - name: Build
         run: npm run build
+
+  # TEMPORARY, for the migration: Cypress runs against the real API, started
+  # by the backend repo's own start-api action, so these flows can prove the
+  # Rails upgrade and the Next.js rewrite. A long-term way to decouple this
+  # job from the backend is tracked in #66.
+  e2e:
+    name: Cypress end-to-end
+    # The API pins Ruby 3.2.2, which ubuntu-latest no longer has.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the API
+        id: api
+        uses: canikwe/mybudee-backend/.github/actions/start-api@staging
+        with:
+          database-url: postgres://postgres:postgres@localhost:5432/mybudee_e2e
+          rails-master-key: ${{ secrets.RAILS_MASTER_KEY }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies and Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          runTests: false
+
+      # Started here rather than with the Cypress action's start/wait-on,
+      # whose readiness check gave up on the dev server's first refused socket.
+      - name: Start the app
+        env:
+          BROWSER: none
+          REACT_APP_BASE_URL: ${{ steps.api.outputs.url }}
+        run: |
+          nohup npm start > app.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf -o /dev/null http://localhost:3000 && exit 0
+            sleep 2
+          done
+          cat app.log
+          echo "::error::The app did not start on port 3000."
+          exit 1
+
+      - name: Run Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+        env:
+          CYPRESS_SEED_COMMAND: ${{ steps.api.outputs.seed-command }}
+
+      - name: Upload screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
