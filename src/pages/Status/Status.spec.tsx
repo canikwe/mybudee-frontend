@@ -1,6 +1,6 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
-import Status from "./Status";
+import { act, render, screen } from "@testing-library/react";
+import Status, { STATUS_TIMEOUT_MS } from "./Status";
 
 const originalEnv = process.env;
 const fetchMock = jest.fn();
@@ -47,7 +47,7 @@ describe("Status page", () => {
     render(<Status />);
 
     await screen.findByText("Up");
-    expect(fetchMock).toHaveBeenCalledWith("https://api.example.com/status");
+    expect(fetchMock).toHaveBeenCalledWith("https://api.example.com/status", expect.anything());
   });
 
   it("shows the API as up, with its environment, commit and database, when /status returns 200", async () => {
@@ -76,6 +76,43 @@ describe("Status page", () => {
     render(<Status />);
 
     expect(await screen.findByText("Down")).toBeInTheDocument();
+  });
+
+  it("resolves a relative API address against the site's own origin", async () => {
+    respond(true, { status: "ok", environment: "staging", commit: "abc1234", database: "up" });
+    process.env.REACT_APP_BASE_URL = "/api/v1";
+
+    render(<Status />);
+
+    await screen.findByText("Up");
+    expect(fetchMock).toHaveBeenCalledWith(`${window.location.origin}/status`, expect.anything());
+  });
+
+  it("shows the API as down, without a request, when the API address is invalid", async () => {
+    process.env.REACT_APP_BASE_URL = "http://";
+
+    render(<Status />);
+
+    expect(await screen.findByText("Down")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows the API as down when /status doesn't answer in time", async () => {
+    jest.useFakeTimers();
+    fetchMock.mockImplementation(
+      (_url: string, { signal }: { signal: AbortSignal }) =>
+        new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(new Error("aborted"))))
+    );
+
+    render(<Status />);
+    expect(screen.getByText("Checking")).toBeInTheDocument();
+
+    act(() => {
+      jest.advanceTimersByTime(STATUS_TIMEOUT_MS);
+    });
+
+    expect(await screen.findByText("Down")).toBeInTheDocument();
+    jest.useRealTimers();
   });
 
   it("shows the API as down, without a request, when no API address is set", async () => {

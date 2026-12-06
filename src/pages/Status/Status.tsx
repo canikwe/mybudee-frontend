@@ -5,7 +5,16 @@ import { BASE_URL } from "../../redux/types";
 type ApiStatus = { environment: string; commit: string; database: string };
 type ApiState = { state: "checking" } | { state: "up"; data: ApiStatus } | { state: "down" };
 
-const statusUrl = (base: string | undefined) => (base ? `${new URL(base).origin}/status` : undefined);
+export const STATUS_TIMEOUT_MS = 5000;
+
+const statusUrl = (base: string | undefined) => {
+  if (!base) return undefined;
+  try {
+    return `${new URL(base, window.location.origin).origin}/status`;
+  } catch {
+    return undefined;
+  }
+};
 
 const Row = ({ name, value, mono }: { name: string; value: string; mono?: boolean }) => (
   <Table.Row>
@@ -25,12 +34,17 @@ const Status = () => {
       setApi({ state: "down" });
       return;
     }
-    fetch(url)
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
+    fetch(url, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then((data: ApiStatus) => !cancelled && setApi({ state: "up", data }))
-      .catch(() => !cancelled && setApi({ state: "down" }));
+      .catch(() => !cancelled && setApi({ state: "down" }))
+      .finally(() => clearTimeout(timeout));
     return () => {
       cancelled = true;
+      clearTimeout(timeout);
+      controller.abort();
     };
   }, [base]);
 
