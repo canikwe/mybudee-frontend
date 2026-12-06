@@ -11,7 +11,7 @@ import { ReduxState } from "./redux/types";
 import { Routes } from "./routes/Routes";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useLocation } from "react-router-dom";
+import { matchPath, useLocation } from "react-router-dom";
 
 export default function App() {
   const { reminders, contacts, loading } = useSelector((state: ReduxState) => state);
@@ -50,7 +50,7 @@ export default function App() {
   useEffect(sendReminderNotifications, [reminders, dispatch, alerts, sendReminderNotification]);
 
   // /status is public and reports on the API, so it mustn't wait for the login check.
-  if (loading && pathname !== "/status") {
+  if (loading && !matchPath(pathname, { path: "/status", exact: true })) {
     return (
       <div className="App">
         <NavBar />

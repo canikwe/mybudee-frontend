@@ -20,7 +20,6 @@ beforeEach(() => {
         })
       : new Promise(() => {})
   ) as unknown as typeof fetch;
-  window.history.pushState({}, "", "/status");
 });
 
 afterEach(() => {
@@ -29,7 +28,8 @@ afterEach(() => {
   window.history.pushState({}, "", "/");
 });
 
-it("shows /status while a saved login is still being checked", async () => {
+it.each(["/status", "/status/", "/STATUS"])("shows %s while a saved login is still being checked", async (path) => {
+  window.history.pushState({}, "", path);
   const store = createStore(rootReducer, applyMiddleware(thunk));
 
   render(
