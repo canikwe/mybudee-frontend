@@ -31,6 +31,10 @@ Type `npm install` to install all package dependencies.
 
 To run the app in development mode, type `npm start` in your terminal. If backend setup instructions are complete, and the development server is up and running, the terminal should prompt you to run the frontend on localhost:3001. Select Y to load the app on your browser.
 
+## Deploying
+
+How the site reaches staging and production, where its settings live and how to roll back are explained in the [deployment guide](docs/deploying.md).
+
 ## Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
