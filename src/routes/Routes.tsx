@@ -10,6 +10,7 @@ import { isEmpty } from "lodash";
 import { useSelector } from "react-redux";
 import { ReduxState } from "redux/types";
 import Homepage from "../containers/Homepage";
+import Status from "../pages/Status/Status";
 
 enum Paths {
   CALENDAR = "/calendar",
@@ -21,6 +22,7 @@ enum Paths {
   NEW_CONTACT = "/contacts/new",
   ROOT = "/",
   SIGN_UP = "/signup",
+  STATUS = "/status",
 }
 
 export function Routes() {
@@ -82,6 +84,7 @@ export function Routes() {
           }}
         />
         <Route exact path={Paths.HOME} component={Home} />
+        <Route exact path={Paths.STATUS} component={Status} />
         <Redirect from="*" to={Paths.ROOT} />
       </Switch>
     </main>
