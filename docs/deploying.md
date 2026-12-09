@@ -17,7 +17,7 @@ To see what an address is running, open `/status` on it. It shows the environmen
 
 If any check fails, the deploy job doesn't run and both sites keep their current deploy.
 
-Netlify's own builds are switched off, so this job is the only way a commit reaches either site. Deploys never cancel each other: a second push waits for the running deploy to finish.
+Netlify's own builds are stopped (in Netlify: **Project configuration → Developer settings → Continuous deployment → Build settings**, **Build status** set to **Stopped builds**). That also stops Deploy Previews and branch deploys, so this job is the only way a commit reaches either site. Deploys never cancel each other: a second push waits for the running deploy to finish.
 
 ## Settings and secrets
 
