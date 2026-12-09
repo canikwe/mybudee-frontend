@@ -31,6 +31,25 @@ Type `npm install` to install all package dependencies.
 
 To run the app in development mode, type `npm start` in your terminal. If backend setup instructions are complete, and the development server is up and running, the terminal should prompt you to run the frontend on localhost:3001. Select Y to load the app on your browser.
 
+## Deploying
+The site is hosted on Netlify and deployed by the CI workflow (`.github/workflows/ci.yml`), never by Netlify's own builds. After the checks and Cypress pass on a push:
+
+- `staging` publishes the staging site, at `staging--my-budee.netlify.app`, which talks to the staging API.
+- `main` publishes the production site.
+
+If any check fails, nothing is published and both sites keep their current deploy.
+
+Each site's settings live in a GitHub Environment (`staging` or `production`) on this repo. The variables are managed with Terraform in the `terraform/` folder of [canikwe/github-config](https://github.com/canikwe/github-config). The secret is set by hand with `gh secret set NETLIFY_AUTH_TOKEN --env <environment>`.
+
+| Name | Kind | Used for |
+|---|---|---|
+| `REACT_APP_BASE_URL` | variable | The API address, fixed into the build |
+| `REACT_APP_ENV` | variable | The environment name shown on `/status` |
+| `NETLIFY_SITE_ID` | variable | The Netlify site to publish to |
+| `NETLIFY_AUTH_TOKEN` | secret | The deploy job's Netlify token |
+
+To see what a site is running, open `/status` on it. It shows the environment, the commit and whether the API is up.
+
 ## Contributing
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
