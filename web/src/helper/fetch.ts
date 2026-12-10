@@ -1,11 +1,11 @@
-import { Dispatch } from "react";
+import { AnyAction, Dispatch } from "redux";
 import { authHeaders, BASE_URL, CLEAR_LOADING, THROW_ERROR } from "../redux/types";
 
 type Method = "POST" | "PATCH" | "DELETE" | "GET";
 
 type Config = {
   route: string;
-  dispatch: Dispatch<unknown>;
+  dispatch: Dispatch<AnyAction>;
   method?: Method;
   body?: { [key: string]: unknown };
   excludeAuth?: boolean;
@@ -20,7 +20,7 @@ export function appFetch({ route, body, method, excludeAuth, dispatch }: Config,
     .catch((e: Error) => handleError(e, dispatch));
 }
 
-function handleError(e: Error, dispatch: Dispatch<unknown>) {
+function handleError(e: Error, dispatch: Dispatch<AnyAction>) {
   dispatch(displayError("Something bad happened"));
   dispatch(clearLoading());
   console.error(e);
