@@ -3,11 +3,11 @@
 // Runs against the real backend loaded with spec/e2e/seed.rb from
 // canikwe/mybudee-backend, reset before each test.
 
-import { fieldLabelled, freezeClock, logIn, PASSWORD, resetData, USERNAME } from "../support/helpers";
+import { E2E_TODAY, fieldLabelled, freezeClock, logIn, PASSWORD, resetData, USERNAME } from "../support/helpers";
 
-// The old CRA app never turns its loading state on (frontend #83 fixed it only
-// in the Next.js app), so the loading-button test skips there. #56 removes the
-// old app and this skip.
+// The old CRA app never turns its loading state on and has no login timeout
+// (frontend #83 fixed both only in the Next.js app), so those tests skip there.
+// #56 removes the old app and these skips.
 const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
 
 // Test names start with the rule IDs from BUSINESS_RULES.md in
@@ -74,7 +74,7 @@ describe("Log in", () => {
     cy.location("pathname").should("eq", "/");
   });
 
-  it("RULE-035: lets the form be sent again when the API doesn't answer", () => {
+  it("RULE-035: lets the form be sent again when the API can't be reached", () => {
     // Drop login requests, as if the API were down, until the retry below. A
     // flag rather than `times: 1`, since Cypress also matches the CORS preflight.
     let apiDown = true;
@@ -90,6 +90,32 @@ describe("Log in", () => {
 
     cy.then(() => (apiDown = false));
     fieldLabelled("Password").clear().type(PASSWORD, { log: false });
+    cy.contains("button", "Login").click();
+    cy.location("pathname").should("eq", "/");
+  });
+
+  (OLD_APP ? it.skip : it)("RULE-035: lets the form be sent again when the API never answers", () => {
+    // Hold login responses past the timeout until the retry below.
+    let apiStalled = true;
+    cy.intercept("POST", "**/login", (req) => {
+      if (apiStalled) req.continue((res) => res.setDelay(60000));
+    }).as("login");
+
+    cy.visit("/login");
+    fieldLabelled("Username").type(USERNAME);
+    fieldLabelled("Password").type(PASSWORD, { log: false });
+    // Once the page is up, fake timers too, so the 30-second login timeout can
+    // be skipped through. Faking them before the visit stops the page loading.
+    cy.clock().then((clock) => clock.restore());
+    cy.clock(E2E_TODAY.getTime(), ["Date", "setTimeout", "clearTimeout"]);
+    cy.contains("button", "Login").click();
+
+    cy.contains("button", "Login").should("have.class", "loading");
+    cy.tick(30000);
+    cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
+    fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
+
+    cy.then(() => (apiStalled = false));
     cy.contains("button", "Login").click();
     cy.location("pathname").should("eq", "/");
   });

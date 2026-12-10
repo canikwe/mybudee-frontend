@@ -78,11 +78,13 @@ const Login = () => {
                   >
                     Login
                   </button>
-                  {/* The spinner says nothing to screen readers; this does. */}
-                  <span role="status" style={VISUALLY_HIDDEN}>
-                    {loading ? "Logging in" : ""}
-                  </span>
                 </form>
+                {/* The spinner says nothing to screen readers; this does. It sits
+                    outside the aria-busy form, which some screen readers keep
+                    quiet until loading ends. */}
+                <span role="status" style={VISUALLY_HIDDEN}>
+                  {loading ? "Logging in" : ""}
+                </span>
               </Grid.Column>
               <Grid.Column textAlign="center" verticalAlign="middle">
                 <Button content="Sign Up" as={Link} href="/signup" icon="signup" size="big" disabled={loading} />
