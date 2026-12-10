@@ -126,6 +126,97 @@ jobs:
           path: cypress/screenshots
           if-no-files-found: ignore
 
+  # Phase 4: the Next.js rebuild in web/ (#50 onward). Builds it and runs the
+  # same Cypress specs as the old app, with only the base URL changed. Add each
+  # spec here as its pages are rebuilt; #56 moves the app to the repo root and
+  # folds this job into the ones above.
+  e2e-next:
+    name: Next.js build and Cypress
+    # The API pins Ruby 3.2.2, which ubuntu-latest no longer has.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the API
+        id: api
+        uses: canikwe/mybudee-backend/.github/actions/start-api@staging
+        with:
+          database-url: postgres://postgres:postgres@localhost:5432/mybudee_e2e
+          rails-master-key: ${{ secrets.RAILS_MASTER_KEY }}
+
+      - name: Set up Node for the Next.js app
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # next build also type-checks the app.
+      - name: Install and build the Next.js app
+        working-directory: web
+        env:
+          REACT_APP_BASE_URL: ${{ steps.api.outputs.url }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start the Next.js app
+        working-directory: web
+        run: |
+          nohup npx next start --port 3100 > next.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://localhost:3100/login && exit 0
+            sleep 1
+          done
+          cat next.log
+          echo "::error::The Next.js app did not start on port 3100."
+          exit 1
+
+      # Cypress and its specs live in the repo root, which still runs on the
+      # old app's Node version.
+      - name: Set up Node for Cypress
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies and Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          runTests: false
+
+      - name: Run Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          spec: cypress/e2e/login.cy.ts
+        env:
+          CYPRESS_BASE_URL: http://localhost:3100
+          CYPRESS_SEED_COMMAND: ${{ steps.api.outputs.seed-command }}
+
+      - name: Upload screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots-next
+          path: cypress/screenshots
+          if-no-files-found: ignore
+
   # Publishes the site only after every check above passes on this commit.
   # Netlify's own builds are switched off, so this is the only way a commit
   # reaches either site.
