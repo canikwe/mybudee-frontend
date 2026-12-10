@@ -1,11 +1,13 @@
-import { ADD_CONTACT, DELETE_CONTACT, UPDATE_CONTACT, UPDATE_SEARCH_TERM, authHeaders, BASE_URL } from "../types.ts";
+import { Dispatch } from "redux";
+import { Contact, ContactParams } from "../../_models/Contact.model";
+import { ADD_CONTACT, DELETE_CONTACT, UPDATE_CONTACT, UPDATE_SEARCH_TERM, authHeaders, BASE_URL } from "../types";
 
-const addContact = (newContactObj) => {
+const addContact = (newContactObj: Contact) => {
   return { type: ADD_CONTACT, contact: newContactObj };
 };
 
-const addingContact = (contact) => {
-  return (dispatch) => {
+const addingContact = (contact: ContactParams) => {
+  return (dispatch: Dispatch) => {
     fetch(`${BASE_URL()}/contacts`, {
       method: "POST",
       headers: authHeaders(),
@@ -16,12 +18,12 @@ const addingContact = (contact) => {
   };
 };
 
-const updateContact = (contact) => {
+const updateContact = (contact: Contact) => {
   return { type: UPDATE_CONTACT, contact: contact };
 };
 
-const updatingContact = (id, contact) => {
-  return (dispatch) => {
+const updatingContact = (id: number, contact: ContactParams) => {
+  return (dispatch: Dispatch) => {
     fetch(`${BASE_URL()}/contacts/${id}`, {
       method: "PATCH",
       headers: authHeaders(),
@@ -32,12 +34,12 @@ const updatingContact = (id, contact) => {
   };
 };
 
-const deleteContact = (contact) => {
+const deleteContact = (contact: Contact) => {
   return { type: DELETE_CONTACT, contact: contact };
 };
 
-const deletingContact = (contact) => {
-  return (dispatch) => {
+const deletingContact = (contact: Contact) => {
+  return (dispatch: Dispatch) => {
     fetch(`${BASE_URL()}/contacts/${contact.id}`, {
       method: "DELETE",
       headers: authHeaders(),
@@ -50,7 +52,7 @@ const deletingContact = (contact) => {
   };
 };
 
-const updateSearchTerm = (searchTerm) => {
+const updateSearchTerm = (searchTerm: string) => {
   return { type: UPDATE_SEARCH_TERM, searchTerm };
 };
 

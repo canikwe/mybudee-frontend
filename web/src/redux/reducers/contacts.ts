@@ -1,3 +1,5 @@
+import { AnyAction } from "redux";
+import { Contact, ContactEncounter } from "../../_models/Contact.model";
 import {
   FETCHED_USER,
   ADD_CONTACT,
@@ -9,7 +11,7 @@ import {
   DELETE_ENCOUNTER,
 } from "../types";
 
-const contactsReducer = (state = [], action) => {
+const contactsReducer = (state: Contact[] = [], action: AnyAction): Contact[] => {
   switch (action.type) {
     case FETCHED_USER:
       return action.payload.contacts;
@@ -24,7 +26,7 @@ const contactsReducer = (state = [], action) => {
     case DELETE_ENCOUNTER:
       return state.map((c) =>
         c.id === action.encounter.contact_id
-          ? { ...c, encounters: c.encounters.filter((e) => e.id !== action.encounter.id) }
+          ? { ...c, encounters: c.encounters.filter((e: ContactEncounter) => e.id !== action.encounter.id) }
           : c
       );
     case DELETE_CONTACT:
@@ -36,7 +38,7 @@ const contactsReducer = (state = [], action) => {
   }
 };
 
-const searchTermReducer = (state = "", action) => {
+const searchTermReducer = (state = "", action: AnyAction): string => {
   switch (action.type) {
     case UPDATE_SEARCH_TERM:
       return action.searchTerm;
