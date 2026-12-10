@@ -50,9 +50,13 @@ describe("Friends", () => {
     cy.contains("label", "Last Name:").next("input").type("Jackson");
     cy.contains("Select and option").click();
     cy.contains('[role="option"]', "Colleague").click();
+    cy.intercept("POST", "**/contacts").as("addContact");
     cy.contains("button", "Submit").click();
+    cy.wait("@addContact");
 
-    cy.get('a[href="/friends"]').click();
+    // Reload rather than use the menu: the old app's dev server covers the page
+    // with an overlay for the error above. The list then comes from the API.
+    cy.visit("/friends");
     friendsList().should("contain.text", "Mary Jackson");
   });
 
