@@ -14,4 +14,5 @@ export interface Reminder {
   priority: number;
   match?: boolean;
   notified?: boolean;
+  expired?: boolean;
 }
