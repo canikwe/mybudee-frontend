@@ -5,7 +5,17 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { Segment, Button, Divider, Grid } from "semantic-ui-react";
 import { authenticatingUser } from "../../redux/actions";
-import { useAppDispatch } from "../../redux/hooks";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+
+// Read by screen readers, not shown on screen.
+const VISUALLY_HIDDEN: React.CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+};
 
 interface FormInput {
   username: string;
@@ -20,6 +30,9 @@ const Login = () => {
   } = useForm<FormInput>();
 
   const dispatch = useAppDispatch();
+  // True while the login request runs; the form stays on the page so a failed
+  // login keeps what was typed and shows its toast.
+  const loading = useAppSelector((state) => state.loading);
   const onSubmit = (formFields: FormInput) => dispatch(authenticatingUser({ user: formFields }));
 
   return (
@@ -32,10 +45,16 @@ const Login = () => {
           <Segment id="login">
             <Grid columns={2} relaxed="very" stackable>
               <Grid.Column>
-                <form className="ui form" onSubmit={handleSubmit(onSubmit)}>
+                <form className="ui form" onSubmit={handleSubmit(onSubmit)} aria-busy={loading}>
                   <div className="required field">
                     <label htmlFor="username">Username: </label>
-                    <input {...register("username", { required: true })} type="text" name="username" id="username" />
+                    <input
+                      {...register("username", { required: true })}
+                      type="text"
+                      name="username"
+                      id="username"
+                      readOnly={loading}
+                    />
                     {errors.username && <p role="alert">Username is required</p>}
                   </div>
 
@@ -46,18 +65,27 @@ const Login = () => {
                       type="password"
                       name="password"
                       id="password"
+                      readOnly={loading}
                     />
                     {errors.password && <p role="alert">Password is required</p>}
 
                     <br />
                   </div>
-                  <button className="ui button primary" type="submit">
+                  <button
+                    className={`ui button primary${loading ? " loading disabled" : ""}`}
+                    type="submit"
+                    disabled={loading}
+                  >
                     Login
                   </button>
+                  {/* The spinner says nothing to screen readers; this does. */}
+                  <span role="status" style={VISUALLY_HIDDEN}>
+                    {loading ? "Logging in" : ""}
+                  </span>
                 </form>
               </Grid.Column>
               <Grid.Column textAlign="center" verticalAlign="middle">
-                <Button content="Sign Up" as={Link} href="/signup" icon="signup" size="big" />
+                <Button content="Sign Up" as={Link} href="/signup" icon="signup" size="big" disabled={loading} />
               </Grid.Column>
             </Grid>
             <Divider vertical>Or</Divider>

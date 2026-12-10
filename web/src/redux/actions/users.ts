@@ -23,7 +23,7 @@ type Credentials = { user: { username: string; password: string } };
 
 const fetchingUser = (): Thunk => {
   return (dispatch) => {
-    dispatch(loadingUser);
+    dispatch(loadingUser());
 
     appFetch({ route: "profile", dispatch }, (data: ApiData) => {
       if (!!data.user.id) {
@@ -37,7 +37,7 @@ const fetchingUser = (): Thunk => {
 
 const addingUser = (user: unknown): Thunk => {
   return (dispatch) => {
-    dispatch(loadingUser);
+    dispatch(loadingUser());
 
     appFetch({ route: "users", method: "POST", body: { user }, excludeAuth: true, dispatch }, (data: ApiData) => {
       if (data.authenticated) {
@@ -53,7 +53,7 @@ const addingUser = (user: unknown): Thunk => {
 
 const authenticatingUser = (params: Credentials): Thunk => {
   return (dispatch) => {
-    dispatch(loadingUser);
+    dispatch(loadingUser());
 
     appFetch({ route: "login", method: "POST", body: params, excludeAuth: true, dispatch }, (data: ApiData) => {
       if (data.authenticated) {

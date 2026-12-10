@@ -3,7 +3,12 @@
 // Runs against the real backend loaded with spec/e2e/seed.rb from
 // canikwe/mybudee-backend, reset before each test.
 
-import { freezeClock, logIn, resetData } from "../support/helpers";
+import { fieldLabelled, freezeClock, logIn, PASSWORD, resetData, USERNAME } from "../support/helpers";
+
+// The old CRA app never turns its loading state on (frontend #83 fixed it only
+// in the Next.js app), so the loading-button test skips there. #56 removes the
+// old app and this skip.
+const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
 
 // Test names start with the rule IDs from BUSINESS_RULES.md in
 // canikwe/mybudee-modernization, like the backend's request specs.
@@ -44,5 +49,59 @@ describe("Log in", () => {
     cy.location("pathname").should("eq", "/login");
     cy.contains("h1", "Log In").should("be.visible");
     cy.window().its("localStorage").invoke("getItem", "token").should("be.null");
+  });
+
+  // Frontend #83: the form stays on the page while the request runs.
+  it("RULE-021: keeps the form and the typed username after a wrong password", () => {
+    logIn(USERNAME, "not-the-password");
+
+    cy.contains("Username and password do not match").should("be.visible");
+    fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
+    cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
+  });
+
+  (OLD_APP ? it.skip : it)("RULE-035: shows a loading button while the login request runs", () => {
+    // Hold the API's answer so the loading state can be seen.
+    cy.intercept("POST", "**/login", (req) => req.continue((res) => res.setDelay(1500))).as("login");
+    logIn();
+
+    cy.contains("button", "Login").should("have.class", "loading").and("be.disabled");
+    cy.get("[role=status]").should("have.text", "Logging in");
+    fieldLabelled("Username").should("have.value", USERNAME).and("have.attr", "readonly");
+    cy.contains("a", "Sign Up").should("have.class", "disabled");
+
+    cy.wait("@login");
+    cy.location("pathname").should("eq", "/");
+  });
+
+  it("RULE-035: lets the form be sent again when the API doesn't answer", () => {
+    // Drop login requests, as if the API were down, until the retry below. A
+    // flag rather than `times: 1`, since Cypress also matches the CORS preflight.
+    let apiDown = true;
+    cy.intercept("POST", "**/login", (req) => {
+      if (apiDown) req.destroy();
+    }).as("login");
+    logIn();
+
+    cy.wait("@login");
+    cy.location("pathname").should("eq", "/login");
+    fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
+    cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
+
+    cy.then(() => (apiDown = false));
+    fieldLabelled("Password").clear().type(PASSWORD, { log: false });
+    cy.contains("button", "Login").click();
+    cy.location("pathname").should("eq", "/");
+  });
+
+  it("RULE-035: shows the full-page spinner while a logged-in user's profile reloads", () => {
+    logIn();
+    cy.location("pathname").should("eq", "/");
+
+    cy.intercept("GET", "**/profile", (req) => req.continue((res) => res.setDelay(1500))).as("profile");
+    cy.reload();
+    cy.get(".App > .loading .spinner.icon").should("be.visible");
+    cy.wait("@profile");
+    cy.contains("h1", "Welome back, Robin").should("be.visible");
   });
 });
