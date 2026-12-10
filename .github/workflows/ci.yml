@@ -222,7 +222,7 @@ jobs:
   # reaches either site.
   deploy:
     name: Deploy to ${{ github.ref_name == 'main' && 'production' || 'staging' }}
-    needs: [check, e2e]
+    needs: [check, e2e, e2e-next]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
