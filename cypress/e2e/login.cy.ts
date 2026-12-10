@@ -3,7 +3,12 @@
 // Runs against the real backend loaded with spec/e2e/seed.rb from
 // canikwe/mybudee-backend, reset before each test.
 
-import { freezeClock, logIn, resetData } from "../support/helpers";
+import { E2E_TODAY, fieldLabelled, freezeClock, logIn, PASSWORD, resetData, USERNAME } from "../support/helpers";
+
+// The old CRA app never turns its loading state on and has no login timeout
+// (frontend #83 fixed both only in the Next.js app), so those tests skip there.
+// #56 removes the old app and these skips.
+const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
 
 // Test names start with the rule IDs from BUSINESS_RULES.md in
 // canikwe/mybudee-modernization, like the backend's request specs.
@@ -44,5 +49,85 @@ describe("Log in", () => {
     cy.location("pathname").should("eq", "/login");
     cy.contains("h1", "Log In").should("be.visible");
     cy.window().its("localStorage").invoke("getItem", "token").should("be.null");
+  });
+
+  // Frontend #83: the form stays on the page while the request runs.
+  it("RULE-021: keeps the form and the typed username after a wrong password", () => {
+    logIn(USERNAME, "not-the-password");
+
+    cy.contains("Username and password do not match").should("be.visible");
+    fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
+    cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
+  });
+
+  (OLD_APP ? it.skip : it)("RULE-035: shows a loading button while the login request runs", () => {
+    // Hold the API's answer so the loading state can be seen.
+    cy.intercept("POST", "**/login", (req) => req.continue((res) => res.setDelay(1500))).as("login");
+    logIn();
+
+    cy.contains("button", "Login").should("have.class", "loading").and("be.disabled");
+    cy.get("[role=status]").should("have.text", "Logging in");
+    fieldLabelled("Username").should("have.value", USERNAME).and("have.attr", "readonly");
+    cy.contains("a", "Sign Up").should("have.class", "disabled");
+
+    cy.wait("@login");
+    cy.location("pathname").should("eq", "/");
+  });
+
+  it("RULE-035: lets the form be sent again when the API can't be reached", () => {
+    // Drop login requests, as if the API were down, until the retry below. A
+    // flag rather than `times: 1`, since Cypress also matches the CORS preflight.
+    let apiDown = true;
+    cy.intercept("POST", "**/login", (req) => {
+      if (apiDown) req.destroy();
+    }).as("login");
+    logIn();
+
+    cy.wait("@login");
+    cy.location("pathname").should("eq", "/login");
+    fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
+    cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
+
+    cy.then(() => (apiDown = false));
+    fieldLabelled("Password").clear().type(PASSWORD, { log: false });
+    cy.contains("button", "Login").click();
+    cy.location("pathname").should("eq", "/");
+  });
+
+  (OLD_APP ? it.skip : it)("RULE-035: lets the form be sent again when the API never answers", () => {
+    // Hold login responses past the timeout until the retry below.
+    let apiStalled = true;
+    cy.intercept("POST", "**/login", (req) => {
+      if (apiStalled) req.continue((res) => res.setDelay(60000));
+    }).as("login");
+
+    cy.visit("/login");
+    fieldLabelled("Username").type(USERNAME);
+    fieldLabelled("Password").type(PASSWORD, { log: false });
+    // Once the page is up, fake timers too, so the 30-second login timeout can
+    // be skipped through. Faking them before the visit stops the page loading.
+    cy.clock().then((clock) => clock.restore());
+    cy.clock(E2E_TODAY.getTime(), ["Date", "setTimeout", "clearTimeout"]);
+    cy.contains("button", "Login").click();
+
+    cy.contains("button", "Login").should("have.class", "loading");
+    cy.tick(30000);
+    cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
+    fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
+
+    cy.then(() => (apiStalled = false));
+    cy.contains("button", "Login").click();
+    cy.location("pathname").should("eq", "/");
+  });
+
+  it("RULE-035: shows the full-page spinner while a logged-in user's profile reloads", () => {
+    logIn();
+    cy.location("pathname").should("eq", "/");
+
+    cy.intercept("GET", "**/profile", (req) => req.continue((res) => res.setDelay(1500))).as("profile");
+    cy.reload();
+    cy.get(".App > .loading .spinner.icon").should("be.visible");
+    cy.wait("@profile");
+    cy.contains("h1", "Welome back, Robin").should("be.visible");
   });
 });

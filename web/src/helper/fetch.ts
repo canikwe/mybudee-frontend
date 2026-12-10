@@ -9,15 +9,25 @@ type Config = {
   method?: Method;
   body?: { [key: string]: unknown };
   excludeAuth?: boolean;
+  // Gives up after this many milliseconds and handles it like a network error,
+  // so a request the API never answers doesn't leave a form stuck loading.
+  timeoutMs?: number;
 };
 
-export function appFetch({ route, body, method, excludeAuth, dispatch }: Config, cb: (...args: unknown[]) => void) {
+export function appFetch(
+  { route, body, method, excludeAuth, dispatch, timeoutMs }: Config,
+  cb: (...args: unknown[]) => void
+) {
   const headers = excludeAuth ? { "Content-Type": "application/json" } : authHeaders();
+  // setTimeout rather than AbortSignal.timeout, so Cypress's cy.clock can drive it.
+  const controller = timeoutMs ? new AbortController() : undefined;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : undefined;
 
-  fetch(`${BASE_URL()}/${route}`, { headers, method, body: JSON.stringify(body) })
+  fetch(`${BASE_URL()}/${route}`, { headers, method, body: JSON.stringify(body), signal: controller?.signal })
     .then((res) => res.json())
     .then(cb)
-    .catch((e: Error) => handleError(e, dispatch));
+    .catch((e: Error) => handleError(e, dispatch))
+    .finally(() => clearTimeout(timer));
 }
 
 function handleError(e: Error, dispatch: Dispatch<AnyAction>) {
