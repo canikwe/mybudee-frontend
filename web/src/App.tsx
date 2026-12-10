@@ -12,8 +12,11 @@ import { Reminder } from "./_models/Reminder.model";
 import { ToastContainer, toast } from "react-toastify";
 import { useAppDispatch, useAppSelector } from "./redux/hooks";
 
-// Matches /status, /status/ and /STATUS, like react-router's exact matchPath.
-const STATUS_PATH = /^\/status\/?$/i;
+// Pages that stay on screen while the user loads: /status is public and reports
+// on the API, so it mustn't wait for the login check, and the login and sign-up
+// forms show their own progress. Matches /login, /login/ and /LOGIN, like
+// react-router's exact matchPath.
+const NO_SPINNER_PATHS = /^\/(status|login|signup)\/?$/i;
 
 export default function App({ children }: { children: React.ReactNode }) {
   const { reminders, contacts, loading } = useAppSelector((state) => state);
@@ -55,8 +58,7 @@ export default function App({ children }: { children: React.ReactNode }) {
 
   useEffect(sendReminderNotifications, [reminders, dispatch, alerts, sendReminderNotification]);
 
-  // /status is public and reports on the API, so it mustn't wait for the login check.
-  if (loading && !STATUS_PATH.test(pathname)) {
+  if (loading && !NO_SPINNER_PATHS.test(pathname)) {
     return (
       <div className="App">
         <NavBar />

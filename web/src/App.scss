@@ -97,7 +97,9 @@ footer {
   flex-direction: center;  */
 }
 
-.loading {
+// The full-page spinner. Scoped to the shell so Semantic UI's own "loading"
+// classes, such as the login button's, don't pick it up.
+.App > .loading {
   /* margin: 10%; */
   display: flex;
   justify-content: center;

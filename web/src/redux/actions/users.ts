@@ -21,9 +21,13 @@ type ApiData = any;
 
 type Credentials = { user: { username: string; password: string } };
 
+// Login and sign-up send no token, and give up after 30 seconds so the user
+// can try again (long enough for a sleeping API dyno to wake).
+const FORM_REQUEST = { excludeAuth: true, timeoutMs: 30000 };
+
 const fetchingUser = (): Thunk => {
   return (dispatch) => {
-    dispatch(loadingUser);
+    dispatch(loadingUser());
 
     appFetch({ route: "profile", dispatch }, (data: ApiData) => {
       if (!!data.user.id) {
@@ -37,9 +41,9 @@ const fetchingUser = (): Thunk => {
 
 const addingUser = (user: unknown): Thunk => {
   return (dispatch) => {
-    dispatch(loadingUser);
+    dispatch(loadingUser());
 
-    appFetch({ route: "users", method: "POST", body: { user }, excludeAuth: true, dispatch }, (data: ApiData) => {
+    appFetch({ route: "users", method: "POST", body: { user }, ...FORM_REQUEST, dispatch }, (data: ApiData) => {
       if (data.authenticated) {
         dispatch(fetchedUser(data));
         localStorage.setItem("token", data.token);
@@ -53,9 +57,9 @@ const addingUser = (user: unknown): Thunk => {
 
 const authenticatingUser = (params: Credentials): Thunk => {
   return (dispatch) => {
-    dispatch(loadingUser);
+    dispatch(loadingUser());
 
-    appFetch({ route: "login", method: "POST", body: params, excludeAuth: true, dispatch }, (data: ApiData) => {
+    appFetch({ route: "login", method: "POST", body: params, ...FORM_REQUEST, dispatch }, (data: ApiData) => {
       if (data.authenticated) {
         dispatch(fetchedUser(data));
         localStorage.setItem("token", data.token);
