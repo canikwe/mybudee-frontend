@@ -81,8 +81,10 @@ jobs:
             sleep 5
           done
           if docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
-            for i in $(seq 1 60); do
-              curl -sf -o /dev/null http://localhost:3001/status && exit 0
+            # Give up after 60 seconds, even if a request hangs.
+            deadline=$((SECONDS + 60))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              curl -sf --max-time 5 -o /dev/null http://localhost:3001/status && exit 0
               # Stop waiting once the container has exited.
               [ "$(docker inspect -f '{{.State.Running}}' api)" = true ] || break
               sleep 1
@@ -165,8 +167,10 @@ jobs:
             sleep 5
           done
           if docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
-            for i in $(seq 1 60); do
-              curl -sf -o /dev/null http://localhost:3001/status && exit 0
+            # Give up after 60 seconds, even if a request hangs.
+            deadline=$((SECONDS + 60))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              curl -sf --max-time 5 -o /dev/null http://localhost:3001/status && exit 0
               # Stop waiting once the container has exited.
               [ "$(docker inspect -f '{{.State.Running}}' api)" = true ] || break
               sleep 1
