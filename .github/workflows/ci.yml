@@ -141,7 +141,8 @@ jobs:
         if: failure() && steps.api.outcome == 'success'
         run: |
           docker logs api
-          docker exec api tail -n 200 log/test.log
+          docker exec api tail -n 200 log/test.log \
+            || echo "The API container has stopped, so its request log can't be read."
 
   # Phase 4: the Next.js rebuild in web/ (#50 onward). Builds it and runs the
   # same Cypress specs as the old app, with only the base URL changed. Add each
@@ -244,7 +245,8 @@ jobs:
         if: failure() && steps.api.outcome == 'success'
         run: |
           docker logs api
-          docker exec api tail -n 200 log/test.log
+          docker exec api tail -n 200 log/test.log \
+            || echo "The API container has stopped, so its request log can't be read."
 
   # Publishes the site only after every check above passes on this commit.
   # Netlify's own builds are switched off, so this is the only way a commit
