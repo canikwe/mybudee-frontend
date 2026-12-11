@@ -204,7 +204,7 @@ jobs:
         uses: cypress-io/github-action@v6
         with:
           install: false
-          spec: cypress/e2e/login.cy.ts,cypress/e2e/friends.cy.ts
+          spec: cypress/e2e/login.cy.ts,cypress/e2e/friends.cy.ts,cypress/e2e/encounters.cy.ts
         env:
           CYPRESS_BASE_URL: http://localhost:3100
           CYPRESS_SEED_COMMAND: ${{ steps.api.outputs.seed-command }}
