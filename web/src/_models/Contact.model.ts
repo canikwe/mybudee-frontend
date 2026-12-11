@@ -1,3 +1,5 @@
+import { Encounter } from "./Encounter.model";
+
 export interface Contact {
   id: number;
   name: string;
@@ -7,17 +9,9 @@ export interface Contact {
   first_name: string;
   last_name: string;
   user_id: number;
-  encounters: ContactEncounter[];
+  encounters: Encounter[];
   created_at: Date;
   updated_at: Date;
-}
-
-// The fields of an encounter the friends pages read. #52 adds the full Encounter model.
-export interface ContactEncounter {
-  id: number;
-  contact_id: number;
-  date: Date;
-  verb: string;
 }
 
 // The body the API takes to create or update a contact.
