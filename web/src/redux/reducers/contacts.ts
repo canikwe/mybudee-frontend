@@ -1,5 +1,6 @@
 import { AnyAction } from "redux";
-import { Contact, ContactEncounter } from "../../_models/Contact.model";
+import { Contact } from "../../_models/Contact.model";
+import { Encounter } from "../../_models/Encounter.model";
 import {
   FETCHED_USER,
   ADD_CONTACT,
@@ -26,7 +27,7 @@ const contactsReducer = (state: Contact[] = [], action: AnyAction): Contact[] =>
     case DELETE_ENCOUNTER:
       return state.map((c) =>
         c.id === action.encounter.contact_id
-          ? { ...c, encounters: c.encounters.filter((e: ContactEncounter) => e.id !== action.encounter.id) }
+          ? { ...c, encounters: c.encounters.filter((e: Encounter) => e.id !== action.encounter.id) }
           : c
       );
     case DELETE_CONTACT:

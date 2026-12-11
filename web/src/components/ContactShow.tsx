@@ -139,14 +139,8 @@ const ContactShow = ({ contact, reminders }: Props) => {
 
   // Methods for Encounter CRUD
   // No handleSnooze: here the form logs an encounter without snoozing a reminder.
-  // EncounterForm is still JS (#52 converts it), so its props are all required to TypeScript.
   const newEncounterBtn = () => (
-    <EncounterForm
-      open={newEncounterModal}
-      handleOpen={handleEncounterModal}
-      contact={contact}
-      handleSnooze={undefined}
-    />
+    <EncounterForm open={newEncounterModal} handleOpen={handleEncounterModal} contact={contact} />
   );
 
   const { name, created_at, details, encounters, kind } = contact;
