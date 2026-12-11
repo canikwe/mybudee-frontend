@@ -76,11 +76,12 @@ jobs:
         env:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
         run: |
+          pulled=false
           for attempt in 1 2 3; do
-            docker pull "$API_IMAGE" && break
+            docker pull "$API_IMAGE" && pulled=true && break
             sleep 5
           done
-          if docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
+          if $pulled && docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
             # Give up after 60 seconds, even if a request hangs.
             deadline=$((SECONDS + 60))
             while [ "$SECONDS" -lt "$deadline" ]; do
@@ -162,11 +163,12 @@ jobs:
         env:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
         run: |
+          pulled=false
           for attempt in 1 2 3; do
-            docker pull "$API_IMAGE" && break
+            docker pull "$API_IMAGE" && pulled=true && break
             sleep 5
           done
-          if docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
+          if $pulled && docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
             # Give up after 60 seconds, even if a request hangs.
             deadline=$((SECONDS + 60))
             while [ "$SECONDS" -lt "$deadline" ]; do
