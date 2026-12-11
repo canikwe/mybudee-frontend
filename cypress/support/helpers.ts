@@ -9,8 +9,9 @@ export const E2E_TODAY = new Date(2090, 5, 14, 12, 0, 0); // 14 June 2090, local
 export const USERNAME = "e2e-robin";
 export const PASSWORD = "e2e-password-123";
 
-// Resets the E2E user and their data. In CI the command comes from the
-// backend's start-api action; locally, set CYPRESS_SEED_COMMAND.
+// Resets the E2E user and their data. In CI the command runs bin/e2e-seed in
+// the backend's API image (docker exec api bin/e2e-seed); locally, set
+// CYPRESS_SEED_COMMAND.
 export const resetData = () => {
   const command = Cypress.env("SEED_COMMAND");
   if (!command) throw new Error("Set CYPRESS_SEED_COMMAND to the command that runs spec/e2e/seed.rb");
