@@ -15,6 +15,14 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # The backend's published E2E image, which the Cypress jobs run: the API,
+  # its own Postgres and the fixed E2E data. The staging tag is the latest
+  # backend commit on staging that passed its tests. The contract is
+  # docs/e2e-image.md in canikwe/mybudee-backend.
+  API_IMAGE: ghcr.io/canikwe/mybudee-api:staging
+  API_URL: http://localhost:3001/api/v1
+
 jobs:
   check:
     name: Type-check, test and build
@@ -51,39 +59,41 @@ jobs:
       - name: Build
         run: npm run build
 
-  # TEMPORARY, for the migration: Cypress runs against the real API, started
-  # by the backend repo's own start-api action, so these flows can prove the
-  # Rails upgrade and the Next.js rewrite. A long-term way to decouple this
-  # job from the backend is tracked in #66.
+  # Cypress runs against the real API, from the backend's published image.
   e2e:
     name: Cypress end-to-end
-    # The API pins Ruby 3.2.2, which ubuntu-latest no longer has.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-
-    services:
-      postgres:
-        image: postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
 
     steps:
       - uses: actions/checkout@v4
 
+      # The container is named api, so the seed command and the log step can
+      # reach it. The key decrypts the API's credentials, where it reads its
+      # JWT secret, until backend #57 moves that to an env var.
       - name: Start the API
         id: api
-        uses: canikwe/mybudee-backend/.github/actions/start-api@staging
-        with:
-          database-url: postgres://postgres:postgres@localhost:5432/mybudee_e2e
-          rails-master-key: ${{ secrets.RAILS_MASTER_KEY }}
+        env:
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: |
+          pulled=false
+          for attempt in 1 2 3; do
+            docker pull "$API_IMAGE" && pulled=true && break
+            sleep 5
+          done
+          if $pulled && docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
+            # Give up after 60 seconds, even if a request hangs.
+            deadline=$((SECONDS + 60))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              curl -sf --max-time 5 -o /dev/null http://localhost:3001/status && exit 0
+              # Stop waiting once the container has exited.
+              [ "$(docker inspect -f '{{.State.Running}}' api)" = true ] || break
+              sleep 1
+            done
+            docker logs api
+          fi
+          echo "::error::The API did not start from $API_IMAGE. Its output is above."
+          exit 1
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -100,7 +110,7 @@ jobs:
       - name: Start the app
         env:
           BROWSER: none
-          REACT_APP_BASE_URL: ${{ steps.api.outputs.url }}
+          REACT_APP_BASE_URL: ${{ env.API_URL }}
         run: |
           nohup npm start > app.log 2>&1 &
           for i in $(seq 1 90); do
@@ -116,7 +126,7 @@ jobs:
         with:
           install: false
         env:
-          CYPRESS_SEED_COMMAND: ${{ steps.api.outputs.seed-command }}
+          CYPRESS_SEED_COMMAND: docker exec api bin/e2e-seed
 
       - name: Upload screenshots of failures
         if: failure()
@@ -126,39 +136,52 @@ jobs:
           path: cypress/screenshots
           if-no-files-found: ignore
 
+      # The API's request log is in the container, not in docker logs.
+      - name: Show the API's output
+        if: failure() && steps.api.outcome == 'success'
+        run: |
+          docker logs api
+          docker exec api tail -n 200 log/test.log \
+            || echo "The API container has stopped, so its request log can't be read."
+
   # Phase 4: the Next.js rebuild in web/ (#50 onward). Builds it and runs the
   # same Cypress specs as the old app, with only the base URL changed. Add each
   # spec here as its pages are rebuilt; #56 moves the app to the repo root and
   # folds this job into the ones above.
   e2e-next:
     name: Next.js build and Cypress
-    # The API pins Ruby 3.2.2, which ubuntu-latest no longer has.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-
-    services:
-      postgres:
-        image: postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
 
     steps:
       - uses: actions/checkout@v4
 
+      # The container is named api, so the seed command and the log step can
+      # reach it. The key decrypts the API's credentials, where it reads its
+      # JWT secret, until backend #57 moves that to an env var.
       - name: Start the API
         id: api
-        uses: canikwe/mybudee-backend/.github/actions/start-api@staging
-        with:
-          database-url: postgres://postgres:postgres@localhost:5432/mybudee_e2e
-          rails-master-key: ${{ secrets.RAILS_MASTER_KEY }}
+        env:
+          RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+        run: |
+          pulled=false
+          for attempt in 1 2 3; do
+            docker pull "$API_IMAGE" && pulled=true && break
+            sleep 5
+          done
+          if $pulled && docker run -d --name api -p 3001:3001 -e RAILS_MASTER_KEY "$API_IMAGE"; then
+            # Give up after 60 seconds, even if a request hangs.
+            deadline=$((SECONDS + 60))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              curl -sf --max-time 5 -o /dev/null http://localhost:3001/status && exit 0
+              # Stop waiting once the container has exited.
+              [ "$(docker inspect -f '{{.State.Running}}' api)" = true ] || break
+              sleep 1
+            done
+            docker logs api
+          fi
+          echo "::error::The API did not start from $API_IMAGE. Its output is above."
+          exit 1
 
       - name: Set up Node for the Next.js app
         uses: actions/setup-node@v4
@@ -171,7 +194,7 @@ jobs:
       - name: Install and build the Next.js app
         working-directory: web
         env:
-          REACT_APP_BASE_URL: ${{ steps.api.outputs.url }}
+          REACT_APP_BASE_URL: ${{ env.API_URL }}
         run: |
           npm ci
           npm run build
@@ -207,7 +230,7 @@ jobs:
           spec: cypress/e2e/login.cy.ts,cypress/e2e/friends.cy.ts,cypress/e2e/encounters.cy.ts
         env:
           CYPRESS_BASE_URL: http://localhost:3100
-          CYPRESS_SEED_COMMAND: ${{ steps.api.outputs.seed-command }}
+          CYPRESS_SEED_COMMAND: docker exec api bin/e2e-seed
 
       - name: Upload screenshots of failures
         if: failure()
@@ -216,6 +239,14 @@ jobs:
           name: cypress-screenshots-next
           path: cypress/screenshots
           if-no-files-found: ignore
+
+      # The API's request log is in the container, not in docker logs.
+      - name: Show the API's output
+        if: failure() && steps.api.outcome == 'success'
+        run: |
+          docker logs api
+          docker exec api tail -n 200 log/test.log \
+            || echo "The API container has stopped, so its request log can't be read."
 
   # Publishes the site only after every check above passes on this commit.
   # Netlify's own builds are switched off, so this is the only way a commit
