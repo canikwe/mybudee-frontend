@@ -30,7 +30,9 @@ const fetchingUser = (): Thunk => {
     dispatch(loadingUser());
 
     appFetch({ route: "profile", dispatch }, (data: ApiData) => {
-      if (!!data.user.id) {
+      // A refused token gets an answer with no user. Read it safely, so it
+      // isn't handled as a request that failed.
+      if (!!data.user?.id) {
         dispatch(fetchedUser(data));
       } else {
         dispatch(clearLoading());
