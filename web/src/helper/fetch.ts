@@ -1,4 +1,5 @@
 import { AnyAction, Dispatch } from "redux";
+import { toast } from "react-toastify";
 import { authHeaders, BASE_URL, CLEAR_LOADING, THROW_ERROR } from "../redux/types";
 
 type Method = "POST" | "PATCH" | "DELETE" | "GET";
@@ -30,7 +31,12 @@ export function appFetch(
     .finally(() => clearTimeout(timer));
 }
 
+const API_UNREACHABLE_MESSAGE = "Couldn't reach the server. Check your connection and try again.";
+
+// A request that fails, times out or gets an answer that isn't JSON. The fixed
+// toastId keeps repeated failures from stacking copies of the toast.
 function handleError(e: Error, dispatch: Dispatch<AnyAction>) {
+  toast(API_UNREACHABLE_MESSAGE, { type: "error", toastId: "api-unreachable" });
   dispatch(displayError("Something bad happened"));
   dispatch(clearLoading());
   console.error(e);

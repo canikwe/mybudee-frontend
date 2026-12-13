@@ -10,6 +10,9 @@ import { E2E_TODAY, fieldLabelled, freezeClock, logIn, PASSWORD, resetData, USER
 // #56 removes the old app and these skips.
 const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
 
+// Frontend #89: the toast a request shows when it can't reach the API.
+const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
+
 // Test names start with the rule IDs from BUSINESS_RULES.md in
 // canikwe/mybudee-modernization, like the backend's request specs.
 describe("Log in", () => {
@@ -46,6 +49,7 @@ describe("Log in", () => {
     logIn("e2e-robin", "not-the-password");
 
     cy.contains("Username and password do not match").should("be.visible");
+    cy.contains(UNREACHABLE).should("not.exist");
     cy.location("pathname").should("eq", "/login");
     cy.contains("h1", "Log In").should("be.visible");
     cy.window().its("localStorage").invoke("getItem", "token").should("be.null");
@@ -84,6 +88,8 @@ describe("Log in", () => {
     logIn();
 
     cy.wait("@login");
+    // The old app shows nothing here; #89 added the toast only in the Next.js app.
+    if (!OLD_APP) cy.contains(UNREACHABLE).should("be.visible");
     cy.location("pathname").should("eq", "/login");
     fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
     cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
@@ -112,6 +118,7 @@ describe("Log in", () => {
 
     cy.contains("button", "Login").should("have.class", "loading");
     cy.tick(30000);
+    cy.contains(UNREACHABLE).should("be.visible");
     cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
     fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
 
@@ -129,5 +136,20 @@ describe("Log in", () => {
     cy.get(".App > .loading .spinner.icon").should("be.visible");
     cy.wait("@profile");
     cy.contains("h1", "Welome back, Robin").should("be.visible");
+  });
+
+  // Frontend #89: a refused token isn't a server that can't be reached. The
+  // stub is the 401 the API means to send; today it answers a bad token with a
+  // 500 (canikwe/mybudee-backend#57).
+  (OLD_APP ? it.skip : it)("RULE-029: sends a user with a refused token to the login page without the server toast", () => {
+    cy.visit("/login");
+    cy.window().then((win) => win.localStorage.setItem("token", "not-a-real-token"));
+    cy.intercept("GET", "**/profile", { statusCode: 401, body: { message: "Please log in" } }).as("profile");
+    cy.reload();
+
+    cy.wait("@profile");
+    cy.location("pathname").should("eq", "/login");
+    cy.contains("h1", "Log In").should("be.visible");
+    cy.contains(UNREACHABLE).should("not.exist");
   });
 });
