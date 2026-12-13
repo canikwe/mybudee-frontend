@@ -71,7 +71,8 @@ export default function App({ children }: { children: React.ReactNode }) {
     return (
       <div className="App">
         <NavBar />
-        <ToastContainer />
+        {/* react-toastify 9, in the old app, closed a toast when clicked; 11 doesn't by default. */}
+        <ToastContainer closeOnClick />
         <main className="main-content">{children}</main>
         <Footer />
       </div>
