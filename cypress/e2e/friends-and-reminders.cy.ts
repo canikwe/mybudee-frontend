@@ -8,9 +8,21 @@
 
 import { freezeClock, logIn, reminderList, resetData } from "../support/helpers";
 
+// The old CRA app, which CI serves on port 3000. #56 removes it and this check.
+const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
+
 const friendCard = (section: string) => cy.contains("h3", section).parent();
 
 const dueTodaySnooze = () => reminderList("Today's Reminders:").contains("button", "Snooze");
+
+// Picks an option in a closed inline dropdown the way a user does: open it,
+// then click the option. Force-clicking the hidden option instead leaves the
+// menu open under React 18+ (#53): Cypress fires mousedown, focus and click in
+// one task, so the dropdown's open-on-focus runs after the click has closed it.
+const chooseOption = (option: string) => {
+  cy.contains('[role="option"]', option).closest('[role="listbox"]').click();
+  cy.contains('[role="option"]', option).click();
+};
 
 describe("Add a friend and set a recurring reminder", () => {
   beforeEach(() => {
@@ -36,16 +48,19 @@ describe("Add a friend and set a recurring reminder", () => {
 
     cy.contains("button", "Add Reminder").click();
     cy.get('input[placeholder="call, text, etc..."]').type("text");
-    cy.contains('[role="option"]', "every").click({ force: true });
-    cy.contains('[role="option"]', "week(s)").click({ force: true });
+    chooseOption("every");
+    chooseOption("week(s)");
     cy.get('input[type="date"]').last().type("2090-07-31");
     cy.contains("button", "Remind Me!").click();
 
     cy.contains("Current Reminders").parent().should("contain.text", "Text Katherine Johnson").and("contain.text", "every week");
 
-    cy.get('a[href="/calendar"]').click();
-    cy.contains("June 2090").should("be.visible");
-    cy.contains("Text Katherine").should("be.visible");
+    // The calendar isn't rebuilt in Next.js yet; #54 removes this check.
+    if (OLD_APP) {
+      cy.get('a[href="/calendar"]').click();
+      cy.contains("June 2090").should("be.visible");
+      cy.contains("Text Katherine").should("be.visible");
+    }
   });
 });
 

@@ -1,6 +1,6 @@
-import moment from "moment";
-// eslint-disable-next-line
-import recur from "moment-recur";
+import { AnyAction } from "redux";
+import { Reminder, ReminderOccurrence } from "../../_models/Reminder.model";
+import { getRecurringEvents } from "../../helper/recurrence";
 import {
   FETCHED_USER,
   ADD_REMINDER,
@@ -13,49 +13,7 @@ import {
   SET_FEATURED_REMINDER,
 } from "../types";
 
-const getRecurringEvents = (reminder) => {
-  let recurrence = {};
-  const start = moment(reminder.start_date);
-  const end = moment(reminder.end_date);
-  // debugger
-  switch (reminder.period) {
-    case "daily":
-      recurrence = start.recur(end).every(reminder.interval).day();
-
-      // console.log(recurrence.all('L'))
-      return recurrence.all("L").map((r) => {
-        return { ...reminder, start: new Date(r), all_day: true };
-      });
-
-    case "weekly":
-      recurrence = start.recur(end).every(reminder.interval).weeks();
-
-      // console.log(recurrence.all('L'))
-      return recurrence.all("L").map((r) => {
-        return { ...reminder, start: new Date(r), all_day: true };
-      });
-    case "monthly":
-      recurrence = start.recur(end).every(reminder.interval).months();
-
-      // console.log(recurrence.all('L'))
-      return recurrence.all("L").map((r) => {
-        return { ...reminder, start: new Date(r), all_day: true };
-      });
-
-    case "yearly":
-      recurrence = start.recur(end).every(reminder.interval).years();
-
-      // console.log(recurrence.all('L'))
-      return recurrence.all("L").map((r) => {
-        return { ...reminder, start: new Date(r), all_day: true };
-      });
-
-    default:
-      return [recurrence];
-  }
-};
-
-const remindersReducer = (state = [], action) => {
+const remindersReducer = (state: Reminder[] = [], action: AnyAction): Reminder[] => {
   switch (action.type) {
     case FETCHED_USER:
       return action.payload.reminders;
@@ -76,14 +34,16 @@ const remindersReducer = (state = [], action) => {
   }
 };
 
-const recurringRemindersReducer = (state = [], action) => {
+// Every reminder expanded into its dated copies, for the dashboard and calendar.
+const recurringRemindersReducer = (state: ReminderOccurrence[] = [], action: AnyAction): ReminderOccurrence[] => {
   switch (action.type) {
-    case FETCHED_USER:
-      const rec = [];
-      action.payload.reminders.forEach((r) => {
+    case FETCHED_USER: {
+      const rec: ReminderOccurrence[] = [];
+      action.payload.reminders.forEach((r: Reminder) => {
         rec.push(...getRecurringEvents(r));
       });
       return rec;
+    }
     case ADD_REMINDER:
       return [...state, ...getRecurringEvents(action.reminder)];
     case UPDATE_REMINDER:
@@ -99,7 +59,7 @@ const recurringRemindersReducer = (state = [], action) => {
   }
 };
 
-const calendarFilterReducer = (state = "", action) => {
+const calendarFilterReducer = (state = "", action: AnyAction): string => {
   switch (action.type) {
     case SET_PRIORITY_FILTER:
       return action.term;
@@ -108,7 +68,8 @@ const calendarFilterReducer = (state = "", action) => {
   }
 };
 
-const featuredReminderReducer = (state = {}, action) => {
+// The reminder whose snooze dialog is open; {} when none is.
+const featuredReminderReducer = (state: Partial<Reminder> = {}, action: AnyAction): Partial<Reminder> => {
   switch (action.type) {
     case SET_FEATURED_REMINDER:
       return action.reminder;
