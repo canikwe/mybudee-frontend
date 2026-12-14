@@ -15,6 +15,12 @@ import "react-big-calendar/lib/css/react-big-calendar.css";
 
 const localizer = momentLocalizer(moment);
 
+// The week view's title, as 0.20 wrote it: "June 11 - 17" (1.x uses an en dash).
+const formats = {
+  dayRangeHeaderFormat: ({ start, end }: { start: Date; end: Date }) =>
+    `${moment(start).format("MMMM DD")} - ${moment(end).format(moment(start).isSame(end, "month") ? "DD" : "MMMM DD")}`,
+};
+
 // A dated reminder as the calendar shows it: "Text Katherine".
 type CalendarEvent = ReminderOccurrence & { full_msg: string };
 
@@ -85,6 +91,7 @@ const Calendar = () => {
 
       <BigCalendar
         localizer={localizer}
+        formats={formats}
         events={events}
         startAccessor="start"
         endAccessor="start"

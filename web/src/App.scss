@@ -184,6 +184,16 @@ footer {
   font: inherit;
 }
 
+// The same in the week and day views' column headers, which kept the bold.
+.calendar .rbc-header > .rbc-button-link {
+  font: inherit;
+}
+
+// 1.x right-aligns the week and day views' hour labels; 0.20 left them left.
+.calendar .rbc-time-view .rbc-time-gutter {
+  text-align: left;
+}
+
 .date-picker {
   margin: 0;
   max-width: 100%;
