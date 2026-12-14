@@ -1,6 +1,6 @@
+// @vitest-environment jsdom
 import React from "react";
 import { Provider } from "react-redux";
-import { MemoryRouter } from "react-router-dom";
 import { applyMiddleware, createStore } from "redux";
 import thunk from "redux-thunk";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -13,6 +13,7 @@ import Homepage from "../containers/Homepage";
 // and ranks things today (RULE-007, RULE-009 and RULE-010 in BUSINESS_RULES.md).
 // The logic lives inside connected components, so these render them with the
 // real store rather than call the functions directly. "Today" is frozen.
+// Ported from the old app's Jest spec (#56).
 
 const TODAY = new Date(2026, 10, 22, 10, 0, 0); // Sunday 22 November 2026, 10:00
 
@@ -50,9 +51,7 @@ const storeWith = (reminders: object[], contacts = [contact(1, "Ada", 1)]) => {
 
 const renderWith = (ui: React.ReactElement, store: ReturnType<typeof storeWith>) =>
   render(
-    <Provider store={store}>
-      <MemoryRouter>{ui}</MemoryRouter>
-    </Provider>
+    <Provider store={store}>{ui}</Provider>
   );
 
 const listUnder = (heading: string) => within(screen.getByText(heading).nextElementSibling as HTMLElement);
@@ -63,12 +62,12 @@ const titlesUnder = (heading: string) =>
 
 beforeEach(() => {
   nextId = 1;
-  jest.useFakeTimers("modern");
-  jest.setSystemTime(TODAY);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(TODAY);
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe("Dashboard reminder groups", () => {

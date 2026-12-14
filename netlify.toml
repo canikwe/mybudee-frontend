@@ -1,0 +1,7 @@
+# The site is built with Netlify's Next.js runtime (its OpenNext adapter), which
+# Netlify adds on its own when it sees a Next.js app. CI's deploy job runs the
+# build and the upload with `netlify deploy --build`; Netlify's own builds stay
+# stopped. See docs/deploying.md.
+[build]
+  command = "npm run build"
+  publish = ".next"

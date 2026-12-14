@@ -19,17 +19,16 @@ The demo video and GIFs below show myBudee as it was first built in 2019, before
 ![myBudee Snooze, 2019 version](https://media.giphy.com/media/cjKe5VJEG9t7GPeEFr/giphy.gif)
 
 ## Installation
-Please note, this application requires both the frontend and the backend to run. Click [here](https://github.com/canikwe/mybudee-backend) for instructions on installing and setting up the backend. **Please follow all backend instructions _before_ proceeding with frontend installation**.
+The app needs the API from [mybudee-backend](https://github.com/canikwe/mybudee-backend) to run. Follow the backend's instructions first: its server runs on localhost:3000.
 
-myBudee utilizes several packages for styling and functionality. Please use the package manager [npm](https://www.npmjs.com) to install all dependencies.
+The frontend is a Next.js app and needs Node 24. With [nvm](https://github.com/nvm-sh/nvm), `nvm use` in the repo picks it up from `.nvmrc`.
 
-To start, please clone or download the repository to your computer. If you are already in your computer's terminal, cd into the directory. If you are in your computers Finder or Explorer, right-click and select an option to open the directory in your terminal.
+```bash
+npm install
+REACT_APP_BASE_URL=http://localhost:3000/api/v1 npm run dev
+```
 
-**Make sure you are in the mybudee-frontend directory before proceeding to the next step.**
-
-Type `npm install` to install all package dependencies.
-
-To run the app in development mode, type `npm start` in your terminal. If backend setup instructions are complete, and the development server is up and running, the terminal should prompt you to run the frontend on localhost:3001. Select Y to load the app on your browser.
+The app then runs on [localhost:3001](http://localhost:3001). How it's built, and how to run its unit tests and Cypress specs, are in [docs/app.md](docs/app.md).
 
 ## Deploying
 
