@@ -1,8 +1,15 @@
 import React from "react";
-import ContactCard from "./ContactCard";
 import { Card } from "semantic-ui-react";
+import ContactCard from "./ContactCard";
+import { Contact } from "../_models/Contact.model";
 
-const FeaturedContactCardContainer = ({ contacts, title, description }) => {
+type Props = {
+  contacts: Contact[];
+  title: string;
+  description: string;
+};
+
+const FeaturedContactCardContainer = ({ contacts, title, description }: Props) => {
   return (
     <div className="featured-contacts">
       <h3>{title}</h3>
