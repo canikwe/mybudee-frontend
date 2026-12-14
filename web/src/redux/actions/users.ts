@@ -23,13 +23,18 @@ type Credentials = { user: { username: string; password: string } };
 
 // Login and sign-up send no token, and give up after 30 seconds so the user
 // can try again (long enough for a sleeping API dyno to wake).
-const FORM_REQUEST = { excludeAuth: true, timeoutMs: 30000 };
+const REQUEST_TIMEOUT_MS = 30000;
+const FORM_REQUEST = { excludeAuth: true, timeoutMs: REQUEST_TIMEOUT_MS };
 
 const fetchingUser = (): Thunk => {
   return (dispatch) => {
     dispatch(loadingUser());
 
-    appFetch({ route: "profile", dispatch }, (data: ApiData) => {
+    // The reload's profile request gives up after 30 seconds too, so a stalled
+    // API doesn't keep the full-page spinner up. Loading clears with no user, so
+    // the user lands on the login page, but their token stays: once the API
+    // answers again, a reload logs them straight back in.
+    appFetch({ route: "profile", timeoutMs: REQUEST_TIMEOUT_MS, dispatch }, (data: ApiData) => {
       // A refused token gets an answer with no user. Read it safely, so it
       // isn't handled as a request that failed.
       if (!!data.user?.id) {

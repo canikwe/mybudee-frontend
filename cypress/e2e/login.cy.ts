@@ -138,6 +138,51 @@ describe("Log in", () => {
     cy.contains("h1", "Welome back, Robin").should("be.visible");
   });
 
+  // Frontend #90: a reload whose profile request never answers gives up after
+  // 30 seconds, and the user keeps their token.
+  (OLD_APP ? it.skip : it)(
+    "RULE-035: drops the full-page spinner and keeps the token when the profile reload never answers",
+    () => {
+      logIn();
+      cy.location("pathname").should("eq", "/");
+
+      // Hold profile responses past the timeout until the API comes back below.
+      let apiStalled = true;
+      cy.intercept("GET", "**/profile", (req) => {
+        if (apiStalled) req.continue((res) => res.setDelay(60000));
+      }).as("profile");
+      // The profile request and its 30-second timer start while the page loads,
+      // and faking setTimeout with cy.clock then stops the Next page rendering. So
+      // hold back only 30-second timers, and fire them to skip the wait.
+      const heldTimers: (() => void)[] = [];
+      cy.on("window:before:load", (win) => {
+        const realSetTimeout = win.setTimeout;
+        win.setTimeout = ((handler: () => void, ms?: number, ...args: unknown[]) => {
+          if (ms !== 30000) return realSetTimeout(handler, ms, ...args);
+          heldTimers.push(handler);
+          return 0;
+        }) as typeof win.setTimeout;
+      });
+      cy.reload();
+      cy.get(".App > .loading .spinner.icon").should("be.visible");
+      // The reload can load the page more than once, so more than one timer may
+      // be held; firing them all is harmless.
+      cy.wrap(heldTimers).its("length").should("be.gte", 1);
+
+      cy.then(() => heldTimers.forEach((fire) => fire()));
+      cy.get(".App > .loading").should("not.exist");
+      cy.contains(UNREACHABLE).should("be.visible");
+      cy.location("pathname").should("eq", "/login");
+      cy.window().its("localStorage").invoke("getItem", "token").should("be.a", "string").and("not.be.empty");
+
+      // Once the API answers again, a reload logs the user straight back in.
+      cy.then(() => (apiStalled = false));
+      cy.reload();
+      cy.location("pathname").should("eq", "/");
+      cy.contains("h1", "Welome back, Robin").should("be.visible");
+    },
+  );
+
   // Frontend #89: a refused token isn't a server that can't be reached. The
   // stub is the 401 the API means to send; today it answers a bad token with a
   // 500 (canikwe/mybudee-backend#57).
