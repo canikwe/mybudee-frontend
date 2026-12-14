@@ -13,6 +13,7 @@ declare module "react-big-calendar" {
 
   export interface CalendarProps<TEvent extends object = object> {
     localizer: DateLocalizer;
+    formats?: { dayRangeHeaderFormat?: (range: { start: Date; end: Date }) => string };
     events: TEvent[];
     startAccessor?: keyof TEvent | ((event: TEvent) => Date);
     endAccessor?: keyof TEvent | ((event: TEvent) => Date);

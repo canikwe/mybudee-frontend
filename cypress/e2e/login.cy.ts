@@ -66,7 +66,11 @@ describe("Log in", () => {
 
   (OLD_APP ? it.skip : it)("RULE-035: shows a loading button while the login request runs", () => {
     // Hold the API's answer so the loading state can be seen.
-    cy.intercept("POST", "**/login", (req) => req.continue((res) => res.setDelay(1500))).as("login");
+    cy.intercept("POST", "**/login", (req) =>
+      req.continue((res) => {
+        res.setDelay(1500);
+      })
+    ).as("login");
     logIn();
 
     cy.contains("button", "Login").should("have.class", "loading").and("be.disabled");
@@ -104,7 +108,11 @@ describe("Log in", () => {
     // Hold login responses past the timeout until the retry below.
     let apiStalled = true;
     cy.intercept("POST", "**/login", (req) => {
-      if (apiStalled) req.continue((res) => res.setDelay(60000));
+      if (apiStalled) {
+        req.continue((res) => {
+          res.setDelay(60000);
+        });
+      }
     }).as("login");
 
     cy.visit("/login");
@@ -131,7 +139,11 @@ describe("Log in", () => {
     logIn();
     cy.location("pathname").should("eq", "/");
 
-    cy.intercept("GET", "**/profile", (req) => req.continue((res) => res.setDelay(1500))).as("profile");
+    cy.intercept("GET", "**/profile", (req) =>
+      req.continue((res) => {
+        res.setDelay(1500);
+      })
+    ).as("profile");
     cy.reload();
     cy.get(".App > .loading .spinner.icon").should("be.visible");
     cy.wait("@profile");
@@ -149,7 +161,11 @@ describe("Log in", () => {
       // Hold profile responses past the timeout until the API comes back below.
       let apiStalled = true;
       cy.intercept("GET", "**/profile", (req) => {
-        if (apiStalled) req.continue((res) => res.setDelay(60000));
+        if (apiStalled) {
+          req.continue((res) => {
+            res.setDelay(60000);
+          });
+        }
       }).as("profile");
       // The profile request and its 30-second timer start while the page loads,
       // and faking setTimeout with cy.clock then stops the Next page rendering. So
