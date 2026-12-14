@@ -70,13 +70,17 @@ const ContactForm = ({ contact, handleClose }: Props) => {
     }
   };
 
+  // The preview shows only web addresses: the box takes any text, and an image
+  // address shouldn't run as anything else.
+  const avatarPreview = /^https?:\/\//i.test(form.avatar) ? form.avatar : DEFAULT_AVATAR;
+
   return (
     <Grid padded columns={2}>
       <Grid.Row>{contact ? <h3>Edit {contact.name}</h3> : <h3>Add a new Contact!</h3>}</Grid.Row>
       <Grid.Row>
         <Grid.Column>
           <div className="ui form">
-            <img className="ui small image" src={form.avatar} alt="user_avatar" />
+            <img className="ui small image" src={avatarPreview} alt="user_avatar" />
             <br />
             <input type="text" value={form.avatar} name="avatar" onChange={handleChange}></input>
             <br />
