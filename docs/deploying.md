@@ -12,8 +12,10 @@ To see what an address is running, open `/status` on it. It shows the environmen
 ## How a commit reaches a site
 
 1. A PR is merged into `staging`, or a release is merged into `main`.
-2. The CI workflow (`.github/workflows/ci.yml`) runs the type-check, Jest, the build and Cypress on that commit.
-3. If they all pass, the **Deploy** job builds the site with that environment's settings and publishes it with the Netlify CLI: `staging` under the `staging` alias, `main` to production.
+2. The CI workflow (`.github/workflows/ci.yml`) runs the unit tests, type-checks, lint, the build and Cypress on that commit.
+3. If they all pass, the **Deploy** job builds and publishes the site with the Netlify CLI (`netlify deploy --build`), using that environment's settings: `staging` under the `staging` alias, `main` to production.
+
+The site is a Next.js app. The CLI builds it with Netlify's Next.js runtime, which Netlify adds on its own when it finds a Next.js app; `netlify.toml` gives the build command and folder. The runtime serves the pages, and serves friend pages (`/friends/<id>`) from a Netlify Function.
 
 If any check fails, the deploy job doesn't run and both sites keep their current deploy.
 

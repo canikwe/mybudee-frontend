@@ -97,7 +97,9 @@ footer {
   flex-direction: center;  */
 }
 
-.loading {
+// The full-page spinner. Scoped to the shell so Semantic UI's own "loading"
+// classes, such as the login button's, don't pick it up.
+.App > .loading {
   /* margin: 10%; */
   display: flex;
   justify-content: center;
@@ -174,6 +176,23 @@ footer {
  .calendar {
    height: 800px
  }
+
+// react-big-calendar 1.x draws the month's date numbers as <button>s (0.20
+// drew links), which don't inherit the cell's font, so today's date lost its
+// bold and the numbers sat 2px off. Inherit it, as the old links did.
+.calendar .rbc-date-cell > .rbc-button-link {
+  font: inherit;
+}
+
+// The same in the week and day views' column headers, which kept the bold.
+.calendar .rbc-header > .rbc-button-link {
+  font: inherit;
+}
+
+// 1.x right-aligns the week and day views' hour labels; 0.20 left them left.
+.calendar .rbc-time-view .rbc-time-gutter {
+  text-align: left;
+}
 
 .date-picker {
   margin: 0;

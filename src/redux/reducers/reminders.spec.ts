@@ -92,7 +92,7 @@ describe("recurringRemindersReducer", () => {
       reminder: reminder({ id: 2, period: "daily", start_date: "2026-11-30", end_date: "2026-12-01" }),
     });
 
-    expect(added.map((c: { id: number }) => c.id)).toEqual([1, 1, 1, 2, 2]);
+    expect(added.map((c) => c.id)).toEqual([1, 1, 1, 2, 2]);
   });
 
   it("RULE-005: replaces an updated reminder's copies and moves them to the end", () => {
@@ -102,8 +102,8 @@ describe("recurringRemindersReducer", () => {
       reminder: reminder({ id: 1, interval: 4 }),
     });
 
-    expect(updated.map((c: { id: number }) => c.id)).toEqual([2, 2, 1, 1]);
-    expect(dates(updated.filter((c: { id: number }) => c.id === 1))).toEqual(["2026-11-01", "2026-11-29"]);
+    expect(updated.map((c) => c.id)).toEqual([2, 2, 1, 1]);
+    expect(dates(updated.filter((c) => c.id === 1))).toEqual(["2026-11-01", "2026-11-29"]);
   });
 
   it("RULE-005: removes a deleted reminder's copies", () => {

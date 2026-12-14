@@ -39,9 +39,6 @@ describe("Friends", () => {
   });
 
   it("adds a friend from /contacts/new", () => {
-    // The old app's form throws after saving when it isn't in a modal (it calls
-    // a missing handleClose). The friend is still saved; ignore only that error.
-    cy.on("uncaught:exception", (err) => !err.message.includes("handleClose is not a function"));
     cy.get('a[href="/friends"]').click();
     cy.location("pathname").should("eq", "/friends");
     cy.visit("/contacts/new");
@@ -54,8 +51,7 @@ describe("Friends", () => {
     cy.contains("button", "Submit").click();
     cy.wait("@addContact");
 
-    // Reload rather than use the menu: the old app's dev server covers the page
-    // with an overlay for the error above. The list then comes from the API.
+    // Reload, so the list comes from the API.
     cy.visit("/friends");
     friendsList().should("contain.text", "Mary Jackson");
   });

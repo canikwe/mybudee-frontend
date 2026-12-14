@@ -5,11 +5,6 @@
 
 import { E2E_TODAY, fieldLabelled, freezeClock, logIn, PASSWORD, resetData, USERNAME } from "../support/helpers";
 
-// The old CRA app never turns its loading state on and has no login timeout
-// (frontend #83 fixed both only in the Next.js app), so those tests skip there.
-// #56 removes the old app and these skips.
-const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
-
 // Frontend #89: the toast a request shows when it can't reach the API.
 const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
 
@@ -64,7 +59,7 @@ describe("Log in", () => {
     cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
   });
 
-  (OLD_APP ? it.skip : it)("RULE-035: shows a loading button while the login request runs", () => {
+  it("RULE-035: shows a loading button while the login request runs", () => {
     // Hold the API's answer so the loading state can be seen.
     cy.intercept("POST", "**/login", (req) =>
       req.continue((res) => {
@@ -92,8 +87,7 @@ describe("Log in", () => {
     logIn();
 
     cy.wait("@login");
-    // The old app shows nothing here; #89 added the toast only in the Next.js app.
-    if (!OLD_APP) cy.contains(UNREACHABLE).should("be.visible");
+    cy.contains(UNREACHABLE).should("be.visible");
     cy.location("pathname").should("eq", "/login");
     fieldLabelled("Username").should("have.value", USERNAME).and("not.have.attr", "readonly");
     cy.contains("button", "Login").should("not.have.class", "loading").and("be.enabled");
@@ -104,7 +98,7 @@ describe("Log in", () => {
     cy.location("pathname").should("eq", "/");
   });
 
-  (OLD_APP ? it.skip : it)("RULE-035: lets the form be sent again when the API never answers", () => {
+  it("RULE-035: lets the form be sent again when the API never answers", () => {
     // Hold login responses past the timeout until the retry below.
     let apiStalled = true;
     cy.intercept("POST", "**/login", (req) => {
@@ -152,7 +146,7 @@ describe("Log in", () => {
 
   // Frontend #90: a reload whose profile request never answers gives up after
   // 30 seconds, and the user keeps their token.
-  (OLD_APP ? it.skip : it)(
+  it(
     "RULE-035: drops the full-page spinner and keeps the token when the profile reload never answers",
     () => {
       logIn();
@@ -202,7 +196,7 @@ describe("Log in", () => {
   // Frontend #89: a refused token isn't a server that can't be reached. The
   // stub is the 401 the API means to send; today it answers a bad token with a
   // 500 (canikwe/mybudee-backend#57).
-  (OLD_APP ? it.skip : it)("RULE-029: sends a user with a refused token to the login page without the server toast", () => {
+  it("RULE-029: sends a user with a refused token to the login page without the server toast", () => {
     cy.visit("/login");
     cy.window().then((win) => win.localStorage.setItem("token", "not-a-real-token"));
     cy.intercept("GET", "**/profile", { statusCode: 401, body: { message: "Please log in" } }).as("profile");

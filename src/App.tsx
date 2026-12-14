@@ -1,29 +1,38 @@
+"use client";
+
 import React, { useCallback, useEffect } from "react";
 import "./App.scss";
-import { useDispatch, useSelector } from "react-redux";
+import { usePathname } from "next/navigation";
 import { testAction, fetchingUser, notifyReminders, clearLoading } from "./redux/actions";
 import NavBar from "./components/NavBar";
 import { Icon } from "semantic-ui-react";
 import { formatReminderToast } from "./helper/functions";
 import Footer from "./components/Footer";
 import { Reminder } from "./_models/Reminder.model";
-import { ReduxState } from "./redux/types";
-import { Routes } from "./routes/Routes";
 import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { matchPath, useLocation } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "./redux/hooks";
 
-export default function App() {
-  const { reminders, contacts, loading } = useSelector((state: ReduxState) => state);
-  const dispatch = useDispatch();
-  const { pathname } = useLocation();
+// Pages that stay on screen while the user loads: /status is public and reports
+// on the API, so it mustn't wait for the login check, and the login and sign-up
+// forms show their own progress. Matches /login, /login/ and /LOGIN, like
+// react-router's exact matchPath.
+const NO_SPINNER_PATHS = /^\/(status|login|signup)\/?$/i;
+
+export default function App({ children }: { children: React.ReactNode }) {
+  const { reminders, contacts, loading } = useAppSelector((state) => state);
+  const dispatch = useAppDispatch();
+  const pathname = usePathname();
 
   useEffect(loginUser, [dispatch]);
 
   function loginUser() {
     dispatch(testAction());
     const token = localStorage.getItem("token");
-    token ? dispatch(fetchingUser()) : dispatch(clearLoading());
+    if (token) {
+      dispatch(fetchingUser());
+    } else {
+      dispatch(clearLoading());
+    }
   }
 
   function sendReminderNotifications() {
@@ -31,7 +40,7 @@ export default function App() {
   }
 
   const alerts = useCallback(
-    (reminder: any) => {
+    (reminder: Reminder) => {
       return reminder.match ? toast(formatReminderToast(reminder, contacts)) : null;
     },
     [contacts]
@@ -49,8 +58,7 @@ export default function App() {
 
   useEffect(sendReminderNotifications, [reminders, dispatch, alerts, sendReminderNotification]);
 
-  // /status is public and reports on the API, so it mustn't wait for the login check.
-  if (loading && !matchPath(pathname, { path: "/status", exact: true })) {
+  if (loading && !NO_SPINNER_PATHS.test(pathname)) {
     return (
       <div className="App">
         <NavBar />
@@ -63,8 +71,9 @@ export default function App() {
     return (
       <div className="App">
         <NavBar />
-        <ToastContainer />
-        <Routes />
+        {/* react-toastify 9, in the old app, closed a toast when clicked; 11 doesn't by default. */}
+        <ToastContainer closeOnClick />
+        <main className="main-content">{children}</main>
         <Footer />
       </div>
     );

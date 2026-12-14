@@ -9,10 +9,6 @@
 
 import { freezeClock, logIn, resetData } from "../support/helpers";
 
-// The old app's calendar crashes when a reminder is edited from it (#54), so
-// that test runs only against the Next.js app until the old app is removed.
-const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
-
 const event = (title: string) => cy.contains(".rbc-month-view .rbc-event", title);
 
 const chooseFilter = (option: string) => {
@@ -79,7 +75,7 @@ describe("Calendar", () => {
     event("Email Grace").should("be.visible");
   });
 
-  (OLD_APP ? it.skip : it)("edits a reminder from the calendar", () => {
+  it("edits a reminder from the calendar", () => {
     event("Call Ada").first().click();
     cy.contains("button", "Edit Reminder").click();
     cy.get('input[placeholder="call, text, etc..."]').clear().type("text");
