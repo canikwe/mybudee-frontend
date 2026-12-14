@@ -177,6 +177,13 @@ footer {
    height: 800px
  }
 
+// react-big-calendar 1.x draws the month's date numbers as <button>s (0.20
+// drew links), which don't inherit the cell's font, so today's date lost its
+// bold and the numbers sat 2px off. Inherit it, as the old links did.
+.calendar .rbc-date-cell > .rbc-button-link {
+  font: inherit;
+}
+
 .date-picker {
   margin: 0;
   max-width: 100%;

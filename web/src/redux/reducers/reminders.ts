@@ -59,7 +59,10 @@ const recurringRemindersReducer = (state: ReminderOccurrence[] = [], action: Any
   }
 };
 
-const calendarFilterReducer = (state = "", action: AnyAction): string => {
+// The calendar's priority filter: a priority from 1 to 4, or "" for all.
+export type CalendarFilter = number | "";
+
+const calendarFilterReducer = (state: CalendarFilter = "", action: AnyAction): CalendarFilter => {
   switch (action.type) {
     case SET_PRIORITY_FILTER:
       return action.term;

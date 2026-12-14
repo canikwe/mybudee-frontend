@@ -1,5 +1,6 @@
 import { Dispatch } from "redux";
 import { Reminder, ReminderParams, ReminderSnoozeParams } from "../../_models/Reminder.model";
+import type { CalendarFilter } from "../reducers/reminders";
 import {
   ADD_REMINDER,
   UPDATE_REMINDER,
@@ -63,7 +64,7 @@ const deletingReminder = (reminder: Reminder) => {
   };
 };
 
-const filterCalendar = (term: string) => {
+const filterCalendar = (term: CalendarFilter) => {
   return { type: SET_PRIORITY_FILTER, term };
 };
 
