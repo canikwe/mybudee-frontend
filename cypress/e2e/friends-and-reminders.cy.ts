@@ -8,9 +8,6 @@
 
 import { freezeClock, logIn, reminderList, resetData } from "../support/helpers";
 
-// The old CRA app, which CI serves on port 3000. #56 removes it and this check.
-const OLD_APP = Cypress.config("baseUrl") === "http://localhost:3000";
-
 const friendCard = (section: string) => cy.contains("h3", section).parent();
 
 const dueTodaySnooze = () => reminderList("Today's Reminders:").contains("button", "Snooze");
@@ -55,12 +52,9 @@ describe("Add a friend and set a recurring reminder", () => {
 
     cy.contains("Current Reminders").parent().should("contain.text", "Text Katherine Johnson").and("contain.text", "every week");
 
-    // The calendar isn't rebuilt in Next.js yet; #54 removes this check.
-    if (OLD_APP) {
-      cy.get('a[href="/calendar"]').click();
-      cy.contains("June 2090").should("be.visible");
-      cy.contains("Text Katherine").should("be.visible");
-    }
+    cy.get('a[href="/calendar"]').click();
+    cy.contains("June 2090").should("be.visible");
+    cy.contains("Text Katherine").should("be.visible");
   });
 });
 
