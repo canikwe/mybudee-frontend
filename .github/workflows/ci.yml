@@ -156,6 +156,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The unit tests need no API, so they run first: they still run, and fail
+      # fast, when the API can't start (as on fork PRs, which get no secrets).
+      - name: Set up Node for the Next.js app
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install the Next.js app's dependencies
+        working-directory: web
+        run: npm ci
+
+      # Vitest: the specs next to the code in web/src (*.spec.ts).
+      - name: Run the Next.js app's unit tests
+        working-directory: web
+        run: npm test
+
       # The container is named api, so the seed command and the log step can
       # reach it. The key decrypts the API's credentials, where it reads its
       # JWT secret, until backend #57 moves that to an env var.
@@ -182,22 +200,6 @@ jobs:
           fi
           echo "::error::The API did not start from $API_IMAGE. Its output is above."
           exit 1
-
-      - name: Set up Node for the Next.js app
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: web/.nvmrc
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Install the Next.js app's dependencies
-        working-directory: web
-        run: npm ci
-
-      # Vitest: the specs next to the code in web/src (*.spec.ts).
-      - name: Run the Next.js app's unit tests
-        working-directory: web
-        run: npm test
 
       # next build also type-checks the app.
       - name: Build the Next.js app
