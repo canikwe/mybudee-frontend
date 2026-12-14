@@ -5,7 +5,7 @@ const ContactPlaceholder = () => (
   <Segment placeholder>
     <Header icon>
       <Icon name='user plus' />
-      You don't have any contacts yet.
+      You don&apos;t have any contacts yet.
     </Header>
     <Button primary>Add New Contact</Button>
   </Segment>
