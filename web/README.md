@@ -23,6 +23,12 @@ The app keeps the old app's `REACT_APP_BASE_URL` name; `next.config.ts` passes i
 
 ## Tests
 
+Unit tests run with Vitest. Specs sit next to the code they test as `*.spec.ts`, with Jest-style globals (`describe`, `it`, `expect`, and `vi` for mocks). CI runs them in the `e2e-next` job before the build.
+
+```bash
+npm test
+```
+
 The Cypress specs live in the repo root and run against this app by changing only the base URL. With the API running and seeded from `spec/e2e/seed.rb` in mybudee-backend:
 
 ```bash

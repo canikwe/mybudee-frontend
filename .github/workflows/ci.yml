@@ -190,14 +190,21 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      - name: Install the Next.js app's dependencies
+        working-directory: web
+        run: npm ci
+
+      # Vitest: the specs next to the code in web/src (*.spec.ts).
+      - name: Run the Next.js app's unit tests
+        working-directory: web
+        run: npm test
+
       # next build also type-checks the app.
-      - name: Install and build the Next.js app
+      - name: Build the Next.js app
         working-directory: web
         env:
           REACT_APP_BASE_URL: ${{ env.API_URL }}
-        run: |
-          npm ci
-          npm run build
+        run: npm run build
 
       - name: Start the Next.js app
         working-directory: web
