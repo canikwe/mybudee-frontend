@@ -40,6 +40,8 @@ gh secret set NETLIFY_AUTH_TOKEN --env staging --repo canikwe/mybudee-frontend
 
 The API address is fixed into the site when it's built. After changing `REACT_APP_BASE_URL`, the site keeps calling the old address until its next deploy.
 
+Keep these variables out of the Netlify site's own environment variables (**Project configuration → Environment variables**). During `netlify deploy --build` a value set there replaces the GitHub Environment's, and staging builds in Netlify's "production" context, so it gets production-scoped values too. The deploy job stops the build if `REACT_APP_BASE_URL` or `REACT_APP_ENV` doesn't match the GitHub Environment.
+
 ## Rolling back
 
 - **Production:** in Netlify, open the site's deploys, pick an earlier production deploy and choose **Publish deploy**.
