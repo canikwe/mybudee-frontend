@@ -118,7 +118,11 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
     <Modal
       open={open}
       onOpen={() => handleOpen(true)}
-      onClose={close}
+      // While a save runs the form is locked, so nothing typed meanwhile is
+      // lost when the save succeeds and clears it.
+      onClose={() => !saving && close()}
+      closeOnDimmerClick={!saving}
+      closeOnEscape={!saving}
       size="tiny"
       trigger={
         handleSnooze ? (
@@ -142,10 +146,17 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
             type="date"
             value={encounter.date}
             name="date"
+            disabled={saving}
             onChange={(e) => updateEncounter({ ...encounter, date: e.target.value })}
           />{" "}
           I remembered to{" "}
-          <Input transparent value={encounter.verb ?? ""} onChange={handleEncounterChange} name="verb" />{" "}
+          <Input
+            transparent
+            value={encounter.verb ?? ""}
+            onChange={handleEncounterChange}
+            name="verb"
+            disabled={saving}
+          />{" "}
           {contact.first_name}!
         </div>
         <div>
@@ -153,6 +164,7 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
             icon="heart"
             maxRating={5}
             rating={encounter.rating}
+            disabled={saving}
             onRate={(_e, { rating }) => updateEncounter({ ...encounter, rating: Number(rating) })}
           />
         </div>
@@ -162,6 +174,7 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
             placeholder="Tell us more"
             value={encounter.details}
             name="details"
+            disabled={saving}
             onChange={handleEncounterChange}
           />
         </Form>
@@ -170,6 +183,7 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
         <Button
           icon="chevron left"
           content="Cancel"
+          disabled={saving}
           onClick={() => {
             dispatch(setFeaturedReminder({}));
             close();

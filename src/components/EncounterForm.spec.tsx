@@ -112,6 +112,27 @@ it("stays open with what was typed and says it wasn't saved when the API can't b
   expect(feed()).toEqual([]);
 });
 
+it("locks the form while the save runs, so nothing typed meanwhile is lost", async () => {
+  let answer: (value: unknown) => void = () => {};
+  fetchMock.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+  const { user, feed } = renderForm();
+
+  await user.type(details(), "Engines");
+  await user.click(screen.getByRole("button", { name: /submit/i }));
+
+  expect(details()).toBeDisabled();
+  expect(document.querySelector('input[name="verb"]')).toBeDisabled();
+  expect(document.querySelector('input[name="date"]')).toBeDisabled();
+  expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
+  expect(screen.getByRole("button", { name: /submit/i })).toBeDisabled();
+  await user.keyboard("{Escape}");
+  expect(screen.getByText("Log Your Interaction")).toBeInTheDocument();
+
+  answer({ ok: true, status: 201, json: () => Promise.resolve(saved) });
+  await waitFor(() => expect(screen.queryByText("Log Your Interaction")).not.toBeInTheDocument());
+  expect(feed()).toEqual([saved]);
+});
+
 it("clears the message once a retry is saved", async () => {
   respond(422, { message: ["Verb can't be blank"] });
   const { user, feed } = renderForm();
