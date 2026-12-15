@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { applyMiddleware, createStore } from "redux";
 import thunk from "redux-thunk";
 import { render, screen, waitFor } from "@testing-library/react";
+import { toast } from "react-toastify";
 import userEvent from "@testing-library/user-event";
 import rootReducer from "../redux/reducers";
 import EncounterForm from "./EncounterForm";
@@ -17,6 +18,8 @@ import { Contact } from "../_models/Contact.model";
 const ada = { id: 1, first_name: "Ada", last_name: "Lovelace", encounters: [] } as unknown as Contact;
 const saved = { id: 7, contact_id: 1, reminder_id: null, verb: "called", details: "Engines", rating: 3, date: "2090-06-14" };
 
+vi.mock("react-toastify", () => ({ toast: vi.fn() }));
+
 let fetchMock: Mock;
 
 beforeEach(() => {
@@ -28,6 +31,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.mocked(toast).mockClear();
 });
 
 const respond = (status: number, body: unknown) =>
@@ -35,7 +39,7 @@ const respond = (status: number, body: unknown) =>
     Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(body) })
   );
 
-function renderForm() {
+function renderForm(handleSnooze?: (e: React.MouseEvent) => void) {
   const store = createStore(
     rootReducer,
     { loading: false, contacts: [ada], featuredReminder: {} } as never,
@@ -43,7 +47,7 @@ function renderForm() {
   );
   const Harness = () => {
     const [open, setOpen] = useState(true);
-    return <EncounterForm open={open} handleOpen={setOpen} contact={ada} />;
+    return <EncounterForm open={open} handleOpen={setOpen} contact={ada} handleSnooze={handleSnooze} />;
   };
   const user = userEvent.setup();
   render(
@@ -145,4 +149,47 @@ it("clears the message once a retry is saved", async () => {
   await waitFor(() => expect(screen.queryByText("Log Your Interaction")).not.toBeInTheDocument());
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(feed()).toEqual([saved]);
+});
+
+describe("from a due reminder's snooze dialog", () => {
+  // That dialog closes on Submit, so a refused save can only be told in a toast.
+  const toastText = () => {
+    const [content] = vi.mocked(toast).mock.calls[0];
+    render(<>{content as React.ReactNode}</>);
+    return screen.getByText("Your meeting with Ada wasn't saved.").parentElement;
+  };
+
+  it("snoozes, closes, and shows the API's reason in a toast when the save is refused", async () => {
+    respond(422, { message: ["Verb can't be blank"] });
+    const snooze = vi.fn();
+    const { user, feed } = renderForm(snooze);
+
+    await user.click(screen.getByRole("button", { name: /submit/i }));
+
+    expect(snooze).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Log Your Interaction")).not.toBeInTheDocument();
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.anything(), { type: "error" }));
+    expect(toastText()).toHaveTextContent("Verb can't be blank");
+    expect(feed()).toEqual([]);
+  });
+
+  it("shows the fallback in the toast when the API gives no reason", async () => {
+    respond(500, {});
+    const { user } = renderForm(vi.fn());
+
+    await user.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.anything(), { type: "error" }));
+    expect(toastText()).toHaveTextContent("Something went wrong on our end. Please try again.");
+  });
+
+  it("shows no toast when the save works", async () => {
+    respond(201, saved);
+    const { user, feed } = renderForm(vi.fn());
+
+    await user.click(screen.getByRole("button", { name: /submit/i }));
+
+    await waitFor(() => expect(feed()).toEqual([saved]));
+    expect(toast).not.toHaveBeenCalled();
+  });
 });
