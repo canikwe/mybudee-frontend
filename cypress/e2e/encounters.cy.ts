@@ -54,6 +54,49 @@ describe("Log an encounter from a friend's page", () => {
     activityFeed().should("have.length", 2).and("contain.text", "On June 14th, 90 you texted Ada Lovelace");
   });
 
+  // #93. Today the test API answers an empty verb with a 500 that has no CORS
+  // headers, so the browser can't read it and the form says the server couldn't
+  // be reached; after backend #58 it's a 422 with the reason. Either way the
+  // form says the meeting wasn't saved and keeps what was typed.
+  it("RULE-027: shows that a meeting with no verb wasn't saved, and adds nothing to the feed", () => {
+    cy.intercept("POST", "**/encounters").as("createEncounter");
+
+    cy.contains("button", "Log New Meeting").click();
+    encounterModal().find('textarea[placeholder="Tell us more"]').type("Talked about engines");
+    encounterModal().contains("button", "Submit").click();
+
+    cy.wait("@createEncounter").its("response.statusCode").should("be.gte", 400);
+
+    encounterModal()
+      .should("be.visible")
+      .find('[role="alert"]')
+      .should("contain.text", "Your meeting with Ada wasn't saved.");
+    encounterModal().find('textarea[placeholder="Tell us more"]').should("have.value", "Talked about engines");
+    encounterModal().contains("button", "Submit").should("be.enabled");
+
+    encounterModal().contains("button", "Cancel").click();
+    activityFeed().should("have.length", 1);
+
+    cy.reload();
+    activityFeed().should("have.length", 1);
+  });
+
+  it("shows the reason the API gives when it refuses a meeting", () => {
+    cy.intercept("POST", "**/encounters", { statusCode: 422, body: { message: ["Verb can't be blank"] } }).as(
+      "createEncounter"
+    );
+
+    cy.contains("button", "Log New Meeting").click();
+    encounterModal().contains("button", "Submit").click();
+    cy.wait("@createEncounter");
+
+    encounterModal()
+      .find('[role="alert"]')
+      .should("contain.text", "Your meeting with Ada wasn't saved.")
+      .and("contain.text", "Verb can't be blank");
+    activityFeed().should("have.length", 1);
+  });
+
   it("creates no encounter when the form is cancelled", () => {
     cy.intercept("POST", "**/encounters", cy.spy().as("createEncounter"));
 

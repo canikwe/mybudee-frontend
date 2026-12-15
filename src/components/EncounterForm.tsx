@@ -1,9 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { Modal, Button, Form, Input, TextArea, Rating, InputOnChangeData, TextAreaProps } from "semantic-ui-react";
+import {
+  Modal,
+  Button,
+  Form,
+  Input,
+  TextArea,
+  Rating,
+  Message,
+  InputOnChangeData,
+  TextAreaProps,
+} from "semantic-ui-react";
 import moment from "moment";
+import { toast } from "react-toastify";
 import { creatingEncounter, setFeaturedReminder } from "../redux/actions";
+import { API_UNREACHABLE_MESSAGE } from "../helper/fetch";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { Contact } from "../_models/Contact.model";
 import { EncounterParams } from "../_models/Encounter.model";
@@ -30,12 +42,25 @@ const emptyEncounter = (featuredReminder: Partial<Reminder>): FormState => ({
   date: moment().format("YYYY-MM-DD"),
 });
 
+// Shown when the API refuses the save without saying why.
+const FALLBACK_REASON = "Something went wrong on our end. Please try again.";
+
 const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
   const dispatch = useAppDispatch();
   const featuredReminder: Partial<Reminder> = useAppSelector((state) => state.featuredReminder);
   const [encounter, updateEncounter] = useState<FormState>(() => emptyEncounter(featuredReminder));
+  const [saving, setSaving] = useState(false);
+  // Why the last save failed, shown at the top of the form.
+  const [refusal, setRefusal] = useState<string | null>(null);
 
-  const handleAddEncounter = (e: React.MouseEvent) => {
+  const notSaved = `Your meeting with ${contact.first_name} wasn't saved.`;
+
+  const close = () => {
+    setRefusal(null);
+    handleOpen(false);
+  };
+
+  const handleAddEncounter = async (e: React.MouseEvent) => {
     if (handleSnooze) {
       handleSnooze(e);
     } else {
@@ -45,11 +70,40 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
     if (featuredReminder) {
       encounterObj.reminder_id = featuredReminder.id;
     }
-    dispatch(creatingEncounter(encounterObj));
-    handleOpen(false);
 
-    if (!handleSnooze) {
+    if (handleSnooze) {
+      // Snoozing closes the reminder's dialog, and this form with it, at once,
+      // so a refused save can only be told in a toast.
+      handleOpen(false);
+      const result = await dispatch(creatingEncounter(encounterObj));
+      if (result.status === "refused") {
+        toast(
+          <div>
+            <strong>{notSaved}</strong>
+            <div>{result.reason ?? FALLBACK_REASON}</div>
+          </div>,
+          { type: "error" }
+        );
+      }
+      return;
+    }
+
+    // On a friend's page the form stays open until the API answers, so a
+    // refused save keeps what was typed and says why.
+    setSaving(true);
+    setRefusal(null);
+    const result = await dispatch(creatingEncounter(encounterObj));
+    setSaving(false);
+    if (result.status === "saved") {
+      close();
       updateEncounter(emptyEncounter(featuredReminder));
+    } else if (result.status === "refused") {
+      setRefusal(result.reason ?? FALLBACK_REASON);
+    } else {
+      // No usable answer: a network error, a timeout, or an error page the
+      // browser won't let the app read (the test API's 500 has no CORS
+      // headers). appFetch's toast shows too; the form says it wasn't saved.
+      setRefusal(API_UNREACHABLE_MESSAGE);
     }
   };
 
@@ -64,7 +118,7 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
     <Modal
       open={open}
       onOpen={() => handleOpen(true)}
-      onClose={() => handleOpen(false)}
+      onClose={close}
       size="tiny"
       trigger={
         handleSnooze ? (
@@ -76,6 +130,12 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
     >
       <Modal.Header>Log Your Interaction</Modal.Header>
       <Modal.Content>
+        {refusal && (
+          <Message negative role="alert">
+            <Message.Header>{notSaved}</Message.Header>
+            <p>{refusal}</p>
+          </Message>
+        )}
         <div>
           On{" "}
           <input
@@ -112,10 +172,10 @@ const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
           content="Cancel"
           onClick={() => {
             dispatch(setFeaturedReminder({}));
-            handleOpen(false);
+            close();
           }}
         />
-        <Button icon="check" content="Submit" onClick={handleAddEncounter} />
+        <Button icon="check" content="Submit" onClick={handleAddEncounter} loading={saving} disabled={saving} />
       </Modal.Actions>
     </Modal>
   );
