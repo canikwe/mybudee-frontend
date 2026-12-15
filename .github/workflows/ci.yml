@@ -190,12 +190,16 @@ jobs:
       # (netlify.toml) and publishes it: main to production, staging under the
       # "staging" alias, at staging--my-budee.netlify.app. The API address and
       # environment name are fixed into the build; COMMIT_REF feeds
-      # REACT_APP_COMMIT_REF (next.config.ts). The message names the deploy in
-      # Netlify like its own builds did: "<branch>@<commit>: <commit subject>".
+      # REACT_APP_COMMIT_REF (next.config.ts). Netlify's site settings would
+      # override these values, so the EXPECTED_* copies let next.config.ts stop
+      # the build if they differ. The message names the deploy in Netlify like
+      # its own builds did: "<branch>@<commit>: <commit subject>".
       - name: Build and deploy to Netlify
         env:
           REACT_APP_BASE_URL: ${{ vars.REACT_APP_BASE_URL }}
           REACT_APP_ENV: ${{ vars.REACT_APP_ENV }}
+          EXPECTED_REACT_APP_BASE_URL: ${{ vars.REACT_APP_BASE_URL }}
+          EXPECTED_REACT_APP_ENV: ${{ vars.REACT_APP_ENV }}
           COMMIT_REF: ${{ github.sha }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
