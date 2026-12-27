@@ -50,9 +50,7 @@ const storeWith = (reminders: object[], contacts = [contact(1, "Ada", 1)]) => {
 };
 
 const renderWith = (ui: React.ReactElement, store: ReturnType<typeof storeWith>) =>
-  render(
-    <Provider store={store}>{ui}</Provider>
-  );
+  render(<Provider store={store}>{ui}</Provider>);
 
 const listUnder = (heading: string) => within(screen.getByText(heading).nextElementSibling as HTMLElement);
 const titlesUnder = (heading: string) =>

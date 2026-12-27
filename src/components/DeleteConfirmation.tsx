@@ -25,9 +25,7 @@ const DeleteConfirmation = ({ reminder, handleClose }: Props) => {
     >
       <Header icon="trash" content="Delete this reminder?" />
       <Modal.Content>
-        <p>
-          This will delete all recurrences and is an irreversible action. Are you sure you want to proceed?
-        </p>
+        <p>This will delete all recurrences and is an irreversible action. Are you sure you want to proceed?</p>
       </Modal.Content>
       <Modal.Actions>
         <Button negative content="No" onClick={() => setOpen(false)} />

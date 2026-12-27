@@ -16,7 +16,15 @@ import { Contact } from "../_models/Contact.model";
 // says so with the API's reason and keeps what was typed.
 
 const ada = { id: 1, first_name: "Ada", last_name: "Lovelace", encounters: [] } as unknown as Contact;
-const saved = { id: 7, contact_id: 1, reminder_id: null, verb: "called", details: "Engines", rating: 3, date: "2090-06-14" };
+const saved = {
+  id: 7,
+  contact_id: 1,
+  reminder_id: null,
+  verb: "called",
+  details: "Engines",
+  rating: 3,
+  date: "2090-06-14",
+};
 
 vi.mock("react-toastify", () => ({ toast: vi.fn() }));
 
@@ -35,9 +43,7 @@ afterEach(() => {
 });
 
 const respond = (status: number, body: unknown) =>
-  fetchMock.mockImplementation(() =>
-    Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(body) })
-  );
+  fetchMock.mockImplementation(() => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(body) }));
 
 function renderForm(handleSnooze?: (e: React.MouseEvent) => void) {
   const store = createStore(

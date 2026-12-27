@@ -3,22 +3,3 @@ package-lock.json
 
 # Holds worktrees: other branches' files, which aren't this branch's to check.
 .claude/
-
-# Not formatted yet. Remove this list when these files are reformatted.
-/README.md
-/app/globals.css
-/cypress/e2e/friends-and-reminders.cy.ts
-/cypress/e2e/login.cy.ts
-/cypress/tsconfig.json
-/docs/deploying.md
-/next.config.ts
-/src/App.scss
-/src/components/ContactPlaceholder.tsx
-/src/components/ContactShow.tsx
-/src/components/DeleteConfirmation.tsx
-/src/components/EncounterForm.spec.tsx
-/src/components/ReminderForm.tsx
-/src/components/dashboard.spec.tsx
-/src/helper/fetch.ts
-/src/views/Status/Status.tsx
-/tsconfig.json
