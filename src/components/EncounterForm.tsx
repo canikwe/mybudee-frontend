@@ -16,6 +16,7 @@ import moment from "moment";
 import { toast } from "react-toastify";
 import { creatingEncounter, setFeaturedReminder } from "../redux/actions";
 import { API_UNREACHABLE_MESSAGE } from "../helper/fetch";
+import { FALLBACK_REASON } from "../helper/refusal";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { Contact } from "../_models/Contact.model";
 import { EncounterParams } from "../_models/Encounter.model";
@@ -42,8 +43,6 @@ const emptyEncounter = (featuredReminder: Partial<Reminder>): FormState => ({
   date: moment().format("YYYY-MM-DD"),
 });
 
-// Shown when the API refuses the save without saying why.
-const FALLBACK_REASON = "Something went wrong on our end. Please try again.";
 
 const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
   const dispatch = useAppDispatch();

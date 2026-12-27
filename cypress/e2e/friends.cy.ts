@@ -9,6 +9,15 @@ import { freezeClock, logIn, resetData } from "../support/helpers";
 
 const friendsList = () => cy.get(".ui.two.cards");
 
+const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
+const toasts = () => cy.get(".Toastify");
+
+// An open toast covers the Friends link in the test window, so a click on the link fails.
+const closeToast = () => {
+  cy.get(".Toastify__toast").click();
+  cy.get(".Toastify__toast").should("not.exist");
+};
+
 describe("Friends", () => {
   beforeEach(() => {
     resetData();
@@ -80,5 +89,42 @@ describe("Friends", () => {
     cy.visit("/friends/999999");
     cy.location("pathname").should("eq", "/");
     cy.contains("h3", "Water Me Please").should("be.visible");
+  });
+
+  it("shows the couldn't-reach toast when adding a friend gets no answer, and adds no friend", () => {
+    cy.intercept("POST", "**/contacts", { forceNetworkError: true }).as("addContact");
+
+    cy.contains("RT").click();
+    cy.contains('[role="option"]', "New Contact").click();
+    cy.contains("label", "First Name:").next("input").type("Katherine");
+    cy.contains("label", "Last Name:").next("input").type("Johnson");
+    cy.contains("Select and option").click();
+    cy.contains('[role="option"]', "Friend").click();
+    cy.contains("button", "Submit").click();
+    cy.wait("@addContact");
+
+    toasts().should("contain.text", UNREACHABLE);
+    closeToast();
+    cy.get('a[href="/friends"]').click();
+    friendsList().find(".contact-card").should("have.length", 2);
+    friendsList().should("not.contain.text", "Katherine Johnson");
+  });
+
+  it("says a friend wasn't removed when the API refuses, and keeps them", () => {
+    cy.intercept("DELETE", "**/contacts/*", { statusCode: 404, body: { message: "Not found" } }).as("deleteContact");
+
+    cy.get('a[href="/friends"]').click();
+    cy.contains("a", "Ada Lovelace").click();
+    cy.contains("button", "Remove Friend").click();
+    cy.contains(".modal", "Delete this contact?").contains("button", "Yes").click();
+    cy.wait("@deleteContact");
+
+    toasts()
+      .should("contain.text", "Ada wasn't removed.")
+      .and("contain.text", "It may have been deleted already. Reload the page to see the latest.");
+    cy.contains("h2", "Ada Lovelace").should("be.visible");
+    closeToast();
+    cy.get('a[href="/friends"]').click();
+    friendsList().should("contain.text", "Ada Lovelace");
   });
 });

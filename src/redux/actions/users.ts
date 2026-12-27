@@ -10,7 +10,7 @@ import {
   LOGOUT_USER,
   CLEAR_LOADING,
 } from "../types";
-import { appFetch } from "../../helper/fetch";
+import { appFetch, REQUEST_TIMEOUT_MS } from "../../helper/fetch";
 import type { RootState } from "../reducers";
 
 type Thunk = ThunkAction<void, RootState, unknown, AnyAction>;
@@ -21,9 +21,6 @@ type ApiData = any;
 
 type Credentials = { user: { username: string; password: string } };
 
-// Login and sign-up send no token, and give up after 30 seconds so the user
-// can try again (long enough for a sleeping API dyno to wake).
-const REQUEST_TIMEOUT_MS = 30000;
 const FORM_REQUEST = { excludeAuth: true, timeoutMs: REQUEST_TIMEOUT_MS };
 
 const fetchingUser = (): Thunk => {
