@@ -27,7 +27,7 @@ describe("Log in", () => {
     logIn("e2e-robin", "e2e-password-123");
 
     cy.location("pathname").should("eq", "/");
-    cy.contains("h1", "Welome back, Robin").should("be.visible");
+    cy.contains("h1", "Welcome back, Robin!").should("be.visible");
     cy.window().its("localStorage").invoke("getItem", "token").should("be.a", "string").and("not.be.empty");
   });
 
@@ -141,7 +141,7 @@ describe("Log in", () => {
     cy.reload();
     cy.get(".App > .loading .spinner.icon").should("be.visible");
     cy.wait("@profile");
-    cy.contains("h1", "Welome back, Robin").should("be.visible");
+    cy.contains("h1", "Welcome back, Robin!").should("be.visible");
   });
 
   // Frontend #90: a reload whose profile request never answers gives up after
@@ -189,7 +189,7 @@ describe("Log in", () => {
       cy.then(() => (apiStalled = false));
       cy.reload();
       cy.location("pathname").should("eq", "/");
-      cy.contains("h1", "Welome back, Robin").should("be.visible");
+      cy.contains("h1", "Welcome back, Robin!").should("be.visible");
     },
   );
 

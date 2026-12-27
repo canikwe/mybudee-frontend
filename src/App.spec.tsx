@@ -54,7 +54,7 @@ afterEach(() => {
 it("renders welcome message", () => {
   nav.pathname = "/login";
   renderApp(<p>page</p>);
-  expect(screen.getByText("myNetwork")).toBeInTheDocument();
+  expect(screen.getByText("myBudee")).toBeInTheDocument();
 });
 
 it.each(["/status", "/status/", "/STATUS"])("shows %s while a saved login is still being checked", async (path) => {

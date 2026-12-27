@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { Button, Header, Icon, Segment } from 'semantic-ui-react'
 
 const ContactPlaceholder = () => (
@@ -7,7 +8,9 @@ const ContactPlaceholder = () => (
       <Icon name='user plus' />
       You don&apos;t have any contacts yet.
     </Header>
-    <Button primary>Add New Contact</Button>
+    <Button primary as={Link} href='/contacts/new' role='link'>
+      Add New Contact
+    </Button>
   </Segment>
 )
 

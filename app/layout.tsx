@@ -3,7 +3,7 @@ import "./globals.css";
 import ClientRoot from "./ClientRoot";
 
 export const metadata: Metadata = {
-  title: "myNetwork",
+  title: "myBudee",
   manifest: "/manifest.json",
 };
 
