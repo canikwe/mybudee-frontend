@@ -10,6 +10,9 @@ import { freezeClock, logIn, reminderList, resetData } from "../support/helpers"
 
 const friendCard = (section: string) => cy.contains("h3", section).parent();
 
+const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
+const toasts = () => cy.get(".Toastify");
+
 const dueTodaySnooze = () => reminderList("Today's Reminders:").contains("button", "Snooze");
 
 // Picks an option in a closed inline dropdown the way a user does: open it,
@@ -95,5 +98,43 @@ describe("Act on a due reminder", () => {
     cy.reload();
     reminderList("Today's Reminders:").should("contain.text", "Call Ada").find("button").should("not.exist");
     friendCard("Flourishing Friends").should("contain.text", "2 Meetings(s)");
+  });
+
+  it("shows the couldn't-reach toast when a snooze gets no answer, and keeps the reminder due", () => {
+    cy.intercept("PATCH", "**/reminders/*", { forceNetworkError: true }).as("snooze");
+
+    dueTodaySnooze().click();
+    cy.contains("button", "No, snooze anyway.").click();
+    cy.wait("@snooze");
+
+    toasts().should("contain.text", UNREACHABLE);
+    dueTodaySnooze().should("be.visible");
+  });
+});
+
+describe("A reminder request the API refuses", () => {
+  beforeEach(() => {
+    resetData();
+    freezeClock();
+    logIn();
+  });
+
+  it("says a new reminder wasn't saved, with the API's reason, and adds nothing", () => {
+    cy.intercept("POST", "**/reminders", { statusCode: 422, body: { message: ["Contact must exist"] } }).as(
+      "addReminder"
+    );
+
+    cy.get('a[href="/friends"]').click();
+    cy.contains("a", "Ada Lovelace").click();
+    cy.contains("Current Reminders").parent().invoke("text").as("remindersBefore");
+    cy.contains("button", "Add Reminder").click();
+    cy.get('input[placeholder="call, text, etc..."]').type("text");
+    cy.contains("button", "Remind Me!").click();
+    cy.wait("@addReminder");
+
+    toasts().should("contain.text", "Your reminder wasn't saved.").and("contain.text", "Contact must exist");
+    cy.get("@remindersBefore").then((before) => {
+      cy.contains("Current Reminders").parent().invoke("text").should("eq", before);
+    });
   });
 });

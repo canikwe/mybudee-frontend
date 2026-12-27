@@ -1,6 +1,10 @@
-import { Dispatch } from "redux";
+import { AnyAction } from "redux";
+import { ThunkAction } from "redux-thunk";
 import { Reminder, ReminderParams, ReminderSnoozeParams } from "../../_models/Reminder.model";
 import type { CalendarFilter } from "../reducers/reminders";
+import type { RootState } from "../reducers";
+import { appFetch, Refusal, REQUEST_TIMEOUT_MS } from "../../helper/fetch";
+import { ifRecord, toastRefusal } from "../../helper/refusal";
 import {
   ADD_REMINDER,
   UPDATE_REMINDER,
@@ -8,22 +12,27 @@ import {
   NOTIFY_REMINDERS,
   SET_PRIORITY_FILTER,
   SET_FEATURED_REMINDER,
-  authHeaders,
-  BASE_URL,
 } from "../types";
 
+type Thunk = ThunkAction<Promise<void>, RootState, unknown, AnyAction>;
+
 // The API takes the reminder's fields at the top level (wrap_parameters).
-const addingReminder = (newReminderData: ReminderParams) => {
-  return (dispatch: Dispatch) => {
-    fetch(`${BASE_URL()}/reminders`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify(newReminderData),
-    })
-      .then((res) => res.json())
-      .then((newReminderObject: Reminder) => dispatch(addReminder(newReminderObject)));
+const addingReminder =
+  (newReminderData: ReminderParams): Thunk =>
+  (dispatch) => {
+    const refused = (r: Refusal) => toastRefusal("Your reminder wasn't saved.", r);
+    return appFetch(
+      {
+        route: "reminders",
+        method: "POST",
+        body: { ...newReminderData },
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        dispatch,
+        onRefused: refused,
+      },
+      ifRecord((newReminderObject: Reminder) => dispatch(addReminder(newReminderObject)), refused)
+    );
   };
-};
 
 const notifyReminders = (reminder: Reminder) => {
   return { type: NOTIFY_REMINDERS, reminder };
@@ -37,32 +46,44 @@ const updateReminder = (reminderObj: Reminder) => {
   return { type: UPDATE_REMINDER, reminder: reminderObj };
 };
 
-const updatingReminder = (reminder: ReminderParams | ReminderSnoozeParams) => {
-  return (dispatch: Dispatch) => {
-    fetch(`${BASE_URL()}/reminders/${reminder.id}`, {
-      method: "PATCH",
-      headers: authHeaders(),
-      body: JSON.stringify(reminder),
-    })
-      .then((res) => res.json())
-      .then((reminderObj: Reminder) => dispatch(updateReminder(reminderObj)));
+const updatingReminder =
+  (reminder: ReminderParams | ReminderSnoozeParams): Thunk =>
+  (dispatch) => {
+    const whatFailed =
+      "snoozed" in reminder ? "The reminder wasn't snoozed." : "Your changes to the reminder weren't saved.";
+    const refused = (r: Refusal) => toastRefusal(whatFailed, r);
+    return appFetch(
+      {
+        route: `reminders/${reminder.id}`,
+        method: "PATCH",
+        body: { ...reminder },
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        dispatch,
+        onRefused: refused,
+      },
+      ifRecord((reminderObj: Reminder) => dispatch(updateReminder(reminderObj)), refused)
+    );
   };
-};
 
 const deleteReminder = (reminderObj: Reminder) => {
   return { type: DELETE_REMINDER, reminder: reminderObj };
 };
 
-const deletingReminder = (reminder: Reminder) => {
-  return (dispatch: Dispatch) => {
-    fetch(`${BASE_URL()}/reminders/${reminder.id}`, {
-      method: "DELETE",
-      headers: authHeaders(),
-    })
-      .then((res) => res.json())
-      .then((reminderObj: Reminder) => dispatch(deleteReminder(reminderObj)));
+const deletingReminder =
+  (reminder: Reminder): Thunk =>
+  (dispatch) => {
+    const refused = (r: Refusal) => toastRefusal("The reminder wasn't deleted.", r);
+    return appFetch(
+      {
+        route: `reminders/${reminder.id}`,
+        method: "DELETE",
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        dispatch,
+        onRefused: refused,
+      },
+      ifRecord((reminderObj: Reminder) => dispatch(deleteReminder(reminderObj)), refused)
+    );
   };
-};
 
 const filterCalendar = (term: CalendarFilter) => {
   return { type: SET_PRIORITY_FILTER, term };
