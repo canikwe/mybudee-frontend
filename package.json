@@ -7,10 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit && tsc -p cypress/tsconfig.json --noEmit",
     "cy:run": "cypress run",
     "cy:open": "cypress open"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "trailingComma": "es5"
   },
   "engines": {
     "node": ">=24.0.0 <25.0.0"
@@ -44,6 +50,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.3.0",
+    "prettier": "3.10.3",
     "sass": "^1.80.0",
     "typescript": "^5",
     "vitest": "^5.1.2"
