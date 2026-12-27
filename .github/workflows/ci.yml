@@ -24,8 +24,8 @@ env:
   API_URL: http://localhost:3001/api/v1
 
 jobs:
-  # The unit tests, type-checks, lint and build. They need no API, so they
-  # don't wait for the API image.
+  # The unit tests, type-checks, lint, formatting check and build. They need
+  # no API, so they don't wait for the API image.
   check:
     name: Type-check, test and build
     runs-on: ubuntu-latest
@@ -56,6 +56,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
 
       - name: Build
         env:

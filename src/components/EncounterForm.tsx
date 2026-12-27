@@ -43,7 +43,6 @@ const emptyEncounter = (featuredReminder: Partial<Reminder>): FormState => ({
   date: moment().format("YYYY-MM-DD"),
 });
 
-
 const EncounterForm = ({ open, handleOpen, contact, handleSnooze }: Props) => {
   const dispatch = useAppDispatch();
   const featuredReminder: Partial<Reminder> = useAppSelector((state) => state.featuredReminder);
