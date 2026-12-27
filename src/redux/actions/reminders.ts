@@ -16,10 +16,6 @@ import {
 
 type Thunk = ThunkAction<Promise<void>, RootState, unknown, AnyAction>;
 
-// Each request changes the page only once the API has done it. A refusal shows
-// a toast saying what didn't happen; a network error or timeout shows appFetch's
-// "couldn't reach the server" toast (#96).
-
 // The API takes the reminder's fields at the top level (wrap_parameters).
 const addingReminder =
   (newReminderData: ReminderParams): Thunk =>
@@ -50,7 +46,6 @@ const updateReminder = (reminderObj: Reminder) => {
   return { type: UPDATE_REMINDER, reminder: reminderObj };
 };
 
-// Edits a reminder, or snoozes it from the due reminder's dialog.
 const updatingReminder =
   (reminder: ReminderParams | ReminderSnoozeParams): Thunk =>
   (dispatch) => {

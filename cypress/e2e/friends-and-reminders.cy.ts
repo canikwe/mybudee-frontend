@@ -100,8 +100,6 @@ describe("Act on a due reminder", () => {
     friendCard("Flourishing Friends").should("contain.text", "2 Meetings(s)");
   });
 
-  // #96: a snooze that can't reach the API shows the toast, and the reminder
-  // is still due.
   it("shows the couldn't-reach toast when a snooze gets no answer, and keeps the reminder due", () => {
     cy.intercept("PATCH", "**/reminders/*", { forceNetworkError: true }).as("snooze");
 
@@ -121,7 +119,6 @@ describe("A reminder request the API refuses", () => {
     logIn();
   });
 
-  // #96: the reminder form closes on Submit, so a toast says it wasn't saved and why.
   it("says a new reminder wasn't saved, with the API's reason, and adds nothing", () => {
     cy.intercept("POST", "**/reminders", { statusCode: 422, body: { message: ["Contact must exist"] } }).as(
       "addReminder"

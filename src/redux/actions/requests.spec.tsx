@@ -16,11 +16,6 @@ import {
   DELETE_ENCOUNTER,
 } from "../types";
 
-// Friend, reminder and encounter-delete requests (#96): each changes the page
-// only once the API has done it. A refusal shows a toast saying what didn't
-// happen and why; a network error or timeout shows the "couldn't reach the
-// server" toast, and gives up after 30 seconds.
-
 vi.mock("react-toastify", () => ({ toast: vi.fn() }));
 
 const sam = { id: 3, first_name: "Sam", last_name: "Rivera", kind: "Friend", details: "", encounters: [] };
@@ -73,7 +68,7 @@ const cases: Case[] = [
   },
   {
     name: "updatingContact",
-    // The edited name isn't saved yet, so the toast names the friend as shown.
+    // A new name, to check that the toast uses the one the page still shows.
     thunk: () => updatingContact(3, { contact: { ...contactParams.contact, first_name: "Samuel" } }),
     method: "PATCH",
     route: /\/contacts\/3$/,
@@ -169,10 +164,9 @@ const run = (c: Case) => {
   return { dispatch, pending };
 };
 
-// Dispatches that change the page (appFetch's own error actions aside).
+// appFetch dispatches error actions of its own, so count only the given type.
 const changes = (dispatch: Mock, type: string) => dispatch.mock.calls.filter(([a]) => a?.type === type);
 
-// The text of the refusal toast: its bold line, then the reason.
 const toastText = () => {
   const { container } = render(<>{vi.mocked(toast).mock.calls[0][0] as React.ReactNode}</>);
   return {

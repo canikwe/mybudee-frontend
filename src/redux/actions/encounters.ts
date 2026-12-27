@@ -45,8 +45,6 @@ const createEncounter = (encounter: Encounter) => {
   return { type: CREATE_ENCOUNTER, encounter };
 };
 
-// Removes the encounter from the Activity Feed only once the API has deleted
-// it; a refusal says it wasn't deleted (#96).
 const deletingEncounter =
   (encounter: Encounter): ThunkAction<Promise<void>, RootState, unknown, AnyAction> =>
   (dispatch, getState) => {

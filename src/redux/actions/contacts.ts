@@ -8,10 +8,6 @@ import type { RootState } from "../reducers";
 
 type Thunk = ThunkAction<Promise<void>, RootState, unknown, AnyAction>;
 
-// Each request changes the page only once the API has done it. A refusal shows
-// a toast saying what didn't happen; a network error or timeout shows appFetch's
-// "couldn't reach the server" toast (#96).
-
 const addContact = (newContactObj: Contact) => {
   return { type: ADD_CONTACT, contact: newContactObj };
 };
@@ -40,7 +36,7 @@ const updateContact = (contact: Contact) => {
 const updatingContact =
   (id: number, contact: ContactParams): Thunk =>
   (dispatch, getState) => {
-    // The name the page shows now, not the edited one that wasn't saved.
+    // The edit may change the name, and the page still shows the old one.
     const name = getState().contacts.find((c) => c.id === id)?.first_name ?? contact.contact.first_name;
     const refused = (r: Refusal) => toastRefusal(`Your changes to ${name} weren't saved.`, r);
     return appFetch(

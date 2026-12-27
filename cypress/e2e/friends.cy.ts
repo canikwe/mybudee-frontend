@@ -12,7 +12,7 @@ const friendsList = () => cy.get(".ui.two.cards");
 const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
 const toasts = () => cy.get(".Toastify");
 
-// A toast covers the menu's right side until it closes; click it closed, as a user would.
+// An open toast covers the Friends link in the test window, so a click on the link fails.
 const closeToast = () => {
   cy.get(".Toastify__toast").click();
   cy.get(".Toastify__toast").should("not.exist");
@@ -91,8 +91,6 @@ describe("Friends", () => {
     cy.contains("h3", "Water Me Please").should("be.visible");
   });
 
-  // #96: a friend request that can't reach the API shows the toast and
-  // changes nothing on the page.
   it("shows the couldn't-reach toast when adding a friend gets no answer, and adds no friend", () => {
     cy.intercept("POST", "**/contacts", { forceNetworkError: true }).as("addContact");
 
@@ -112,7 +110,6 @@ describe("Friends", () => {
     friendsList().should("not.contain.text", "Katherine Johnson");
   });
 
-  // #96: a refused request says what didn't happen and why, and keeps the friend.
   it("says a friend wasn't removed when the API refuses, and keeps them", () => {
     cy.intercept("DELETE", "**/contacts/*", { statusCode: 404, body: { message: "Not found" } }).as("deleteContact");
 

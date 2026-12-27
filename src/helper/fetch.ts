@@ -20,8 +20,7 @@ type Config = {
 
 export type Refusal = { status: number; reason?: string };
 
-// The time limit for requests that save or load the user's data: long enough
-// for a sleeping API dyno to wake (#83, #93, #96).
+// Long enough for a sleeping API dyno to wake.
 export const REQUEST_TIMEOUT_MS = 30000;
 
 export function appFetch(

@@ -21,8 +21,6 @@ type ApiData = any;
 
 type Credentials = { user: { username: string; password: string } };
 
-// Login and sign-up send no token, and give up after the shared time limit so
-// the user can try again.
 const FORM_REQUEST = { excludeAuth: true, timeoutMs: REQUEST_TIMEOUT_MS };
 
 const fetchingUser = (): Thunk => {
