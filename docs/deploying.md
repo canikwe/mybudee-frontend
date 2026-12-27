@@ -2,10 +2,10 @@
 
 The site is hosted on Netlify, as one site with two addresses:
 
-| Address | Environment | Built from | Talks to |
-|---|---|---|---|
-| `staging--my-budee.netlify.app` | staging | `staging` | the staging API |
-| `my-budee.netlify.app` | production | `main` | the production API |
+| Address                         | Environment | Built from | Talks to           |
+| ------------------------------- | ----------- | ---------- | ------------------ |
+| `staging--my-budee.netlify.app` | staging     | `staging`  | the staging API    |
+| `my-budee.netlify.app`          | production  | `main`     | the production API |
 
 To see what an address is running, open `/status` on it. It shows the environment, the commit and whether the API is up.
 
@@ -25,12 +25,12 @@ Netlify's own builds are stopped (in Netlify: **Project configuration → Develo
 
 Each site's settings live in a GitHub Environment (`staging` or `production`) on this repo. Only the `staging` branch can deploy to `staging`, and only `main` to `production`.
 
-| Name | Kind | Where it's set | Used for |
-|---|---|---|---|
-| `REACT_APP_BASE_URL` | variable | Terraform | The API address, fixed into the build |
-| `REACT_APP_ENV` | variable | Terraform | The environment name shown on `/status` |
-| `NETLIFY_SITE_ID` | variable | Terraform | The Netlify site to publish to |
-| `NETLIFY_AUTH_TOKEN` | secret | by hand | The deploy job's Netlify token |
+| Name                 | Kind     | Where it's set | Used for                                |
+| -------------------- | -------- | -------------- | --------------------------------------- |
+| `REACT_APP_BASE_URL` | variable | Terraform      | The API address, fixed into the build   |
+| `REACT_APP_ENV`      | variable | Terraform      | The environment name shown on `/status` |
+| `NETLIFY_SITE_ID`    | variable | Terraform      | The Netlify site to publish to          |
+| `NETLIFY_AUTH_TOKEN` | secret   | by hand        | The deploy job's Netlify token          |
 
 The Environments and their variables are defined with Terraform in the `terraform/` folder of [canikwe/github-config](https://github.com/canikwe/github-config). The token is never stored there, so it stays out of the Terraform state. Set it with:
 

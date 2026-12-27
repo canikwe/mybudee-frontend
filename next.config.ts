@@ -9,7 +9,7 @@ for (const name of ["REACT_APP_BASE_URL", "REACT_APP_ENV"]) {
   const expected = process.env[`EXPECTED_${name}`];
   if (expected !== undefined && process.env[name] !== expected) {
     throw new Error(
-      `${name} differs from the GitHub Environment's value. Remove it from the Netlify site's environment variables.`,
+      `${name} differs from the GitHub Environment's value. Remove it from the Netlify site's environment variables.`
     );
   }
 }

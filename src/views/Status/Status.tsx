@@ -63,8 +63,7 @@ const Status = () => {
 
       <Segment>
         <Header as="h3">
-          API{" "}
-          {api.state === "up" && <Label color="green">Up</Label>}
+          API {api.state === "up" && <Label color="green">Up</Label>}
           {api.state === "down" && <Label color="red">Down</Label>}
           {api.state === "checking" && <Label>Checking</Label>}
         </Header>

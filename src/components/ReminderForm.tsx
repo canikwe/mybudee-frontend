@@ -118,7 +118,13 @@ const ReminderForm = ({ title, contact, reminder, handleClose }: Props) => {
             onChange={handleChange}
           />
           {contact?.name}{" "}
-          <Dropdown name="recurring" options={recurringDropdown} onChange={toggleRecurring} value={form.recurring} inline />
+          <Dropdown
+            name="recurring"
+            options={recurringDropdown}
+            onChange={toggleRecurring}
+            value={form.recurring}
+            inline
+          />
           {form.recurring ? (
             <>
               <Input transparent type="number" name="interval" value={form.interval} onChange={handleChange} min="1" />

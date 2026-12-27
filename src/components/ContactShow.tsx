@@ -110,9 +110,7 @@ const ContactShow = ({ contact, reminders }: Props) => {
     return (
       <Modal
         size="mini"
-        trigger={
-          <Button onClick={() => handleOpen("deleteContactModal")} content="Remove Friend" basic color="red" />
-        }
+        trigger={<Button onClick={() => handleOpen("deleteContactModal")} content="Remove Friend" basic color="red" />}
         open={modals.deleteContactModal}
         onClose={() => handleClose("deleteContactModal")}
       >

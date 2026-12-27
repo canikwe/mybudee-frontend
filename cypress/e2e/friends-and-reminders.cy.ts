@@ -53,7 +53,10 @@ describe("Add a friend and set a recurring reminder", () => {
     cy.get('input[type="date"]').last().type("2090-07-31");
     cy.contains("button", "Remind Me!").click();
 
-    cy.contains("Current Reminders").parent().should("contain.text", "Text Katherine Johnson").and("contain.text", "every week");
+    cy.contains("Current Reminders")
+      .parent()
+      .should("contain.text", "Text Katherine Johnson")
+      .and("contain.text", "every week");
 
     cy.get('a[href="/calendar"]').click();
     cy.contains("June 2090").should("be.visible");

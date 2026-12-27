@@ -1,7 +1,7 @@
 /* https://coolors.co/1b1c1d-2185d0-f3efe0-7fefbd-cba135 */
 $base-dark: #1b1c1d;
 $primary: #2185d0;
-$base-light: #FBFEF9;
+$base-light: #fbfef9;
 $accent1: #7fefbd;
 $accent2: #cba135;
 
@@ -15,9 +15,9 @@ body {
 
 nav {
   background-color: $base-dark;
-  -webkit-box-shadow: 0px 3px 20px -5px rgba(0,0,0,0.75);
-  -moz-box-shadow: 0px 3px 20px -5px rgba(0,0,0,0.75);
-  box-shadow: 0px 3px 20px -5px rgba(0,0,0,0.75);
+  -webkit-box-shadow: 0px 3px 20px -5px rgba(0, 0, 0, 0.75);
+  -moz-box-shadow: 0px 3px 20px -5px rgba(0, 0, 0, 0.75);
+  box-shadow: 0px 3px 20px -5px rgba(0, 0, 0, 0.75);
   margin-bottom: 10px;
 
   .ui.dropdown {
@@ -37,7 +37,7 @@ nav {
   z-index: 0;
 }
 .full-width {
-  width: 100%
+  width: 100%;
 }
 
 // main {
@@ -58,7 +58,7 @@ nav {
 footer {
   margin-top: 20px;
   padding: 15px 0;
-  background-color: #0B5D1E;
+  background-color: #0b5d1e;
   text-align: center;
 
   div.ui.bulleted.horizontal.link.list {
@@ -75,7 +75,6 @@ footer {
 
   @media only screen and (max-width: 765px) {
     width: 100%;
-
   }
 
   .contact-details-splash {
@@ -84,12 +83,12 @@ footer {
 
     img.ui.image {
       object-fit: fill;
-      width: 100%
+      width: 100%;
     }
   }
 }
 
- .wrapper {
+.wrapper {
   /* text-align: center; */
   padding: 0 5%;
   /* display: block;
@@ -109,7 +108,6 @@ footer {
   @media only screen and (max-width: 765px) {
     height: 40vh;
   }
-
 }
 
 .filter {
@@ -125,57 +123,56 @@ footer {
   justify-content: space-between;
 }
 
- .img-feature {
+.img-feature {
   width: 100%;
   height: 200px;
   display: flex;
   justify-content: flex-end;
   flex-direction: column;
   /* align-items: flex-start */
- }
+}
 
- .img-splash {
-   width: 100%;
-   height: 100%
- }
+.img-splash {
+  width: 100%;
+  height: 100%;
+}
 
- .backImage {
-    background-image: url('http://sfwallpaper.com/images/city-light-background-2.jpg');
-    background-size: cover;
-    background-position: fixed;
-    /* background-size: 100%; */
-    height: 100vh;
- }
+.backImage {
+  background-image: url("http://sfwallpaper.com/images/city-light-background-2.jpg");
+  background-size: cover;
+  background-position: fixed;
+  /* background-size: 100%; */
+  height: 100vh;
+}
 
- #login {
-   margin-top: 100px;
- }
+#login {
+  margin-top: 100px;
+}
 
- .reminders-container {
-    height: 75vh;
-    
-  }
-  
-  .reminders {
-    height: 100%;
-    overflow: auto;
-    padding-right: 1px;
-    /* overflow-y: auto; */
-    /* overflow-x:hidden; */
- }
+.reminders-container {
+  height: 75vh;
+}
 
- .homepage-container {
-   display: flex;
-   justify-content: space-around;
- }
+.reminders {
+  height: 100%;
+  overflow: auto;
+  padding-right: 1px;
+  /* overflow-y: auto; */
+  /* overflow-x:hidden; */
+}
 
- .main-content {
-   min-height: 95vh;
- }
+.homepage-container {
+  display: flex;
+  justify-content: space-around;
+}
 
- .calendar {
-   height: 800px
- }
+.main-content {
+  min-height: 95vh;
+}
+
+.calendar {
+  height: 800px;
+}
 
 // react-big-calendar 1.x draws the month's date numbers as <button>s (0.20
 // drew links), which don't inherit the cell's font, so today's date lost its
@@ -204,17 +201,20 @@ footer {
   -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
   text-align: left;
   line-height: 1.21428571em;
-  font-family: Lato, 'Helvetica Neue', Arial, Helvetica, sans-serif;
-  padding: .67857143em 1em;
+  font-family: Lato, "Helvetica Neue", Arial, Helvetica, sans-serif;
+  padding: 0.67857143em 1em;
   background: #fff;
   /* border: 1px solid rgba(34, 36, 38, .15); */
   border: 0;
-  color: rgba(0, 0, 0, .87);
-  border-radius: .28571429rem;
-transition: box-shadow .1s ease,border-color .1s ease,-webkit-box-shadow .1s ease;
+  color: rgba(0, 0, 0, 0.87);
+  border-radius: 0.28571429rem;
+  transition:
+    box-shadow 0.1s ease,
+    border-color 0.1s ease,
+    -webkit-box-shadow 0.1s ease;
 }
 
-.ui.transparent.input>input {
+.ui.transparent.input > input {
   text-align: center;
   font-weight: bold;
 }
@@ -224,5 +224,5 @@ transition: box-shadow .1s ease,border-color .1s ease,-webkit-box-shadow .1s eas
 }
 
 .ui.cards a.card:hover {
-    background: #ffffff57;
+  background: #ffffff57;
 }

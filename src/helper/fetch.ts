@@ -67,9 +67,7 @@ function asMessages(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(asMessages);
   if (value && typeof value === "object") {
     // { verb: ["can't be blank"] } → "Verb can't be blank", as Rails' full_messages reads.
-    return Object.entries(value).flatMap(([field, msgs]) =>
-      asMessages(msgs).map((m) => `${humanize(field)} ${m}`)
-    );
+    return Object.entries(value).flatMap(([field, msgs]) => asMessages(msgs).map((m) => `${humanize(field)} ${m}`));
   }
   return [];
 }
