@@ -37,8 +37,7 @@ const Homepage = () => {
       <Grid>
         <Grid.Row>
           <Grid.Column>
-            {/* "Welome" is the old app's spelling; the E2E specs look for it. */}
-            <h1>Welome back, {user.first_name} !</h1>
+            <h1>Welcome back, {user.first_name}!</h1>
           </Grid.Column>
         </Grid.Row>
 
@@ -56,7 +55,7 @@ const Homepage = () => {
               <>
                 <FeaturedContactCardContainer
                   title="Flourishing Friends"
-                  description="Thriving from all the love and attentions these days"
+                  description="Thriving from all the love and attention these days"
                   contacts={thrivingContacts(contacts).slice(0, 4)}
                 />
                 <FeaturedContactCardContainer

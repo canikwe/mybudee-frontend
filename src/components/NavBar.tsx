@@ -114,7 +114,7 @@ const NavBar = () => {
           </React.Fragment>
         ) : (
           <Menu.Item header>
-            <h2>myNetwork</h2>
+            <h2>myBudee</h2>
           </Menu.Item>
         )}
       </Menu>
