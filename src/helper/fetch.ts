@@ -20,6 +20,10 @@ type Config = {
 
 export type Refusal = { status: number; reason?: string };
 
+// The time limit for requests that save or load the user's data: long enough
+// for a sleeping API dyno to wake (#83, #93, #96).
+export const REQUEST_TIMEOUT_MS = 30000;
+
 export function appFetch(
   { route, body, method, excludeAuth, dispatch, timeoutMs, onRefused }: Config,
   cb: (...args: unknown[]) => void
